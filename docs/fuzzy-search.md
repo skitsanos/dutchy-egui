@@ -54,14 +54,15 @@ does a host font without the `bundled-fonts` feature, which has one weight.
 
 ## CommandPalette and SearchableSelect
 
-CommandPalette, SearchableSelect and MultiSelect match a query word against
-the label first and mark it there. A word
+CommandPalette, SearchableSelect, MultiSelect and Combobox match a query word
+against the label first and mark it there. A word
 found only in the group, such as a submenu path in the palette, still matches
 at half its score. With a query, groups follow their best result and results
 follow their score; host separators are left out because they describe the
 host order. A blank query lists the host order unchanged. Enter activates the
-first enabled result in the displayed order. While a query marks
-matches, the selected option keeps its fill but not its bold label.
+first enabled result in the displayed order, except in Combobox, where Enter
+commits the typed text until the user moves to a suggestion. While a query
+marks matches, the selected option keeps its fill but not its bold label.
 
 ## Several fields and long lists
 

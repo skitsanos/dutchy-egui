@@ -20,11 +20,12 @@ Issues Ledger ticket before work starts.
    [MultiSelect](chips.md#multi-select) combines fuzzy catalog search with
    removable Chips and host-owned selection.
    [RangeSlider](form-primitives.md) edits a low and a high value on the
-   Slider rail. **Combobox** accepts free text with suggestions where SearchableSelect only
-   commits an option. The repository-owned [fuzzy scorer](fuzzy-search.md)
-   ranks CommandPalette, SearchableSelect, and MultiSelect results and marks
-   matched glyphs. Combobox will rank with it too. List type-ahead stays a
-   prefix search. Compose a filter-builder example with SearchInput and the MediaCard browser,
+   Slider rail.
+   [Combobox](menus-dropdowns.md#free-text-with-suggestions) accepts free
+   text with suggestions where SearchableSelect only commits an option. The
+   repository-owned [fuzzy scorer](fuzzy-search.md) ranks CommandPalette,
+   SearchableSelect, MultiSelect and Combobox results and marks matched
+   glyphs. List type-ahead stays a prefix search. Compose a filter-builder example with SearchInput and the MediaCard browser,
    with keyboard removal, empty states, explicit commit behavior and typed
    host values.
 3. **Small wins.** **Dialog presets** (confirm, alert and prompt with typed

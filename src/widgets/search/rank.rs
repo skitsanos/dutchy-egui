@@ -40,6 +40,13 @@ pub(super) fn rank<'a, T>(items: &'a [MenuItem<'a, T>], query: &str) -> Vec<Hit<
     hits
 }
 
+/// Whether any leaf would be listed for `query`.
+pub(crate) fn any_match<T>(items: &[MenuItem<'_, T>], query: &str) -> bool {
+    items
+        .iter()
+        .any(|item| item.children.is_none() && hit(item, query).is_some())
+}
+
 /// A word found only in the group counts half and marks nothing.
 fn hit<'a, T>(item: &'a MenuItem<'a, T>, query: &str) -> Option<Hit<'a, T>> {
     let mut label = FuzzyMatch::default();

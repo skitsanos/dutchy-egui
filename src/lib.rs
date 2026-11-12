@@ -57,6 +57,7 @@ pub use widgets::{
     StatsLayout, Step, Stepper, StepperResponse, StepperState, StepperVariant, Tab, Tabs,
     TabsResponse, TabsVariant, Tooltip, TooltipPosition, Trend, TrendDirection, TrendSentiment,
 };
+pub use widgets::{Combobox, ComboboxResponse};
 pub use widgets::{
     DataTable, DataTableResponse, TableAlign, TableColumn, TableColumnWidth, TableDensity,
     TableHeader, TableRowResponse, TableSelection, TableSort, TableSortDirection,

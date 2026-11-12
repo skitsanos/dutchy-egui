@@ -76,6 +76,45 @@ controlled listbox, selected options, and its active descendant. Accessibility
 consumers may report the active option as focused while typing still goes to the
 editor. No matches provides a polite status message.
 
+## Free text with suggestions
+
+`Combobox::new(id, &mut String, &suggestions)` edits host-owned text and offers
+suggestions for it; any slice of string-like values works, and a repeated
+suggestion is listed once. Where SearchableSelect commits one of its options,
+Combobox keeps whatever the user typed.
+
+```rust
+let known = ["Production", "Staging", "Preview"];
+let result = Combobox::new("environment", &mut state.environment, &known)
+    .accessible_name("Environment")
+    .show(ui);
+if result.committed {
+    state.deploy_to(&state.environment);
+}
+```
+
+Typing ranks the suggestions with [fuzzy matching](fuzzy-search.md) and marks
+matched glyphs, but picks none. Up/Down opens the list and moves to a
+suggestion, Home/End reach its ends, and pointer movement over a row picks it
+too. Enter accepts the picked suggestion: the text becomes that suggestion and
+the caret moves to its end. Enter with nothing picked commits the text as
+typed, and editing the text drops the pick. A click on a suggestion accepts
+it. Escape and Tab close the list and keep the text; leaving the field is not
+a commit. The list hides when nothing matches, because unknown text is valid
+here, and a blank text lists every suggestion in host order.
+
+`ComboboxResponse.committed` is true for Enter and for an accepted suggestion,
+and `suggestion` holds the index of the accepted one. `response.changed()`
+covers typing and acceptance. The open state lives in egui memory; the host
+owns only the text. The editor keeps keyboard focus and exposes the same
+editable-combobox semantics as SearchableSelect. A held Enter and an IME
+confirmation do not commit.
+
+Limits: suggestions are plain strings without groups, icons or disabled rows.
+The list filters by the current text, so a field that already holds a
+suggestion lists only its matches until the text is edited. Trimming and
+validation of the committed text stay with the host.
+
 ## Command palette
 
 Call `CommandPalette::new(global_id, &mut SearchState, &items).show(ctx)` once per

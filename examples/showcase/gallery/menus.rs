@@ -1,6 +1,6 @@
 use super::section;
 use dutchy_egui::{
-    Button, ButtonVariant, CommandPalette, Dropdown, DropdownAlign, Menu, MenuItem,
+    Button, ButtonVariant, Combobox, CommandPalette, Dropdown, DropdownAlign, Menu, MenuItem,
     MenuItemVariant, MenuWidth, SearchState, SearchableSelect, SelectOption, Text, TextColor,
     TextSize,
     tokens::{border, space},
@@ -23,6 +23,8 @@ pub struct MenuState {
     pub search: SearchState,
     pub palette: SearchState,
     pub framework: Option<&'static str>,
+    pub environment: String,
+    pub deployed_to: String,
     pub last_action: Option<Action>,
     pub actions: usize,
 }
@@ -186,7 +188,30 @@ pub fn dropdowns(ui: &mut Ui, state: &mut MenuState) {
             state.search.query.clear();
         }
     });
-    section(ui, "04", "Global command palette", |ui| {
+    section(ui, "04", "Free text with suggestions", |ui| {
+        ui.add(Text::label("Environment"));
+        let known = ["Production", "Staging", "Preview", "Development"];
+        let result = Combobox::new("environment", &mut state.environment, &known)
+            .accessible_name("Environment")
+            .placeholder("Pick one or type a new name…")
+            .show(ui);
+        if result.committed {
+            state.deployed_to = state.environment.trim().to_owned();
+        }
+        ui.add_space(space::SM);
+        let committed = if state.deployed_to.is_empty() {
+            "None"
+        } else {
+            state.deployed_to.as_str()
+        };
+        ui.add(Text::new(format!("Committed text: {committed}")).size(TextSize::Sm));
+        ui.add(
+            Text::new("Enter keeps what you typed unless you moved to a suggestion first.")
+                .size(TextSize::Sm)
+                .color(TextColor::Muted),
+        );
+    });
+    section(ui, "05", "Global command palette", |ui| {
         if ui.add(Button::new("Open command palette")).clicked() {
             state.palette.open = true;
         }

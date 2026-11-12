@@ -7,6 +7,7 @@ pub(crate) mod tree;
 use egui::{Context, Id, IdSalt};
 pub(crate) use keys::{SearchKeys, input_metadata};
 pub(crate) use options::{option_items, options_popup};
+pub(crate) use rank::any_match;
 pub(crate) use results::{Results, ResultsResponse, Selection};
 
 /// Host-owned open state and editable query for searchable selection/commands.
@@ -24,6 +25,9 @@ pub(crate) struct Cursor {
     pub active: Option<IdSalt>,
     query: String,
     pub was_open: bool,
+    /// Leave no result active until the user moves to one, so Enter can
+    /// commit free text. Set by the widget each frame.
+    pub manual: bool,
 }
 impl Cursor {
     pub fn load(ctx: &Context, root: Id) -> Self {
@@ -38,22 +42,24 @@ impl Cursor {
     pub fn update(&mut self, query: &str, enabled: &[IdSalt], keys: &SearchKeys) {
         let fresh = !self.was_open || self.query != query;
         if fresh || self.active.is_none_or(|id| !enabled.contains(&id)) {
-            self.active = enabled.first().copied();
+            self.active = enabled.first().copied().filter(|_| !self.manual);
         }
         if !enabled.is_empty()
             && let Some(movement) = keys.movement
         {
             let current = self
                 .active
-                .and_then(|id| enabled.iter().position(|entry| *entry == id))
-                .unwrap_or(0);
-            let index = match movement {
-                keys::Movement::First => 0,
-                keys::Movement::Last => enabled.len() - 1,
-                keys::Movement::Next if fresh => 0,
-                keys::Movement::Previous if fresh => enabled.len() - 1,
-                keys::Movement::Next => (current + 1) % enabled.len(),
-                keys::Movement::Previous => (current + enabled.len() - 1) % enabled.len(),
+                .and_then(|id| enabled.iter().position(|entry| *entry == id));
+            let last = enabled.len() - 1;
+            let index = match (movement, current) {
+                (keys::Movement::First, _) => 0,
+                (keys::Movement::Last, _) => last,
+                (keys::Movement::Next, _) if fresh => 0,
+                (keys::Movement::Previous, _) if fresh => last,
+                (keys::Movement::Next, None) => 0,
+                (keys::Movement::Previous, None) => last,
+                (keys::Movement::Next, Some(current)) => (current + 1) % enabled.len(),
+                (keys::Movement::Previous, Some(current)) => (current + last) % enabled.len(),
             };
             self.active = Some(enabled[index]);
         }

@@ -170,6 +170,31 @@ fn showcase_dropdown_search_and_global_commands_update_host_state() {
     assert!(!h.state().menus.palette.open);
 }
 #[test]
+fn showcase_combobox_commits_typed_text_and_accepted_suggestions() {
+    let mut h = example(gallery::Page::Dropdowns, [1200.0, 2000.0]);
+    h.get_by_role_and_label(Role::EditableComboBox, "Environment")
+        .focus();
+    h.run_steps(2);
+    h.get_by_role_and_label(Role::EditableComboBox, "Environment")
+        .type_text("qa-2");
+    h.run_steps(4);
+    assert!(h.query_by_label("Environment suggestions").is_none());
+    h.key_press(Key::Enter);
+    h.run_steps(3);
+    assert_eq!(h.state().menus.deployed_to, "qa-2");
+    h.state_mut().menus.environment = "st".into();
+    h.run_steps(2);
+    h.key_press(Key::ArrowDown);
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::ListBoxOption, "Staging");
+    h.check_accessibility();
+    h.key_press(Key::Enter);
+    h.run_steps(3);
+    assert_eq!(h.state().menus.environment, "Staging");
+    assert_eq!(h.state().menus.deployed_to, "Staging");
+    h.get_by_label("Committed text: Staging");
+}
+#[test]
 fn command_dialog_fits_a_small_viewport() {
     let mut h = Harness::builder()
         .with_size([280.0, 220.0])

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add Combobox: a free-text field with fuzzy-ranked suggestions. Enter
+  commits the text as typed unless the user moved to a suggestion, and the
+  list hides when nothing matches (DS-129).
+
 ## 1.11.0 — 2026-11-12
 
 - Add RangeSlider: a low and a high value on the Slider rail, with handles
