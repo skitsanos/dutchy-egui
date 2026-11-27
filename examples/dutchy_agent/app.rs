@@ -6,9 +6,11 @@ use crate::{
     conversation, header,
     provider::Scenario,
     settings, sidebar,
-    support::{capture::Capture, shell, theme::ThemeSettings},
+    support::{capture::Capture, shell},
 };
-use dutchy_egui::{Command, CommandRegistry, Toast, ToastQueue, Toasts, tokens::space};
+use dutchy_egui::{
+    Command, CommandRegistry, ThemePreferences, Toast, ToastQueue, Toasts, tokens::space,
+};
 use egui::{Context, Id, Key, KeyboardShortcut, Modifiers, Ui};
 use std::time::Duration;
 
@@ -22,7 +24,7 @@ pub(crate) struct App {
     pub chat: Chat,
     pub config: Config,
     pub scenario: Scenario,
-    pub theme: ThemeSettings,
+    pub theme: ThemePreferences,
     pub settings_open: bool,
     pub settings_return: Option<Id>,
     pub composer_id: Option<Id>,
@@ -42,7 +44,7 @@ impl App {
             chat: Chat::default(),
             config,
             scenario: Scenario::Normal,
-            theme: ThemeSettings::default(),
+            theme: ThemePreferences::default(),
             settings_open: false,
             settings_return: None,
             composer_id: None,

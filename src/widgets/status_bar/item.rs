@@ -1,12 +1,12 @@
-use crate::Icon;
+use crate::{Icon, tokens::Palette};
 use std::borrow::Cow;
 
-/// Color of a segment's square marker, or of its icon. Text keeps the
-/// foreground color, so the text itself must state the status.
+/// Semantic color for an activity marker or a status segment's marker or icon.
+/// Include the status in readable text as well.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 #[non_exhaustive]
 pub enum StatusTone {
-    /// No marker; an icon uses the foreground color.
+    /// Foreground ink. StatusBar omits its square marker for this tone.
     #[default]
     Default,
     /// Brand accent.
@@ -31,6 +31,17 @@ impl StatusTone {
         Self::Destructive,
         Self::Info,
     ];
+
+    pub(in crate::widgets) fn color(self, palette: &Palette) -> egui::Color32 {
+        match self {
+            Self::Default => palette.foreground,
+            Self::Primary => palette.primary,
+            Self::Success => palette.success,
+            Self::Warning => palette.warning,
+            Self::Destructive => palette.destructive,
+            Self::Info => palette.info,
+        }
+    }
 }
 
 /// Which end of the bar a segment belongs to.

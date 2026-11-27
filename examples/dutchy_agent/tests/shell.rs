@@ -1,10 +1,10 @@
 use super::{config, harness};
 use crate::{app::App, provider::Mode as ProviderMode};
 use dutchy_egui::{
-    ControlSize, Mode,
+    Accent, ControlSize, Mode, Theme,
     tokens::{border, space},
 };
-use egui::{Pos2, Shape};
+use egui::{Pos2, Shape, accesskit::Role};
 use egui_kittest::kittest::Queryable;
 type Harness = egui_kittest::Harness<'static, App>;
 const TITLES: [&str; 3] = [
@@ -22,6 +22,25 @@ fn shell_aligns_actions_and_conversation_labels_across_widths_themes_and_scales(
             }
         }
     }
+}
+
+#[test]
+fn settings_applies_theme_picker_requests_to_the_app() {
+    let mut h = harness(App::new(config()), 480.0, Mode::Light, 2.0);
+    h.get_by_role_and_label(Role::Button, "Chat settings")
+        .click();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::RadioButton, Accent::Blue.name())
+        .click_accesskit();
+    h.run_steps(4);
+    h.get_by_role_and_label(Role::RadioButton, "Dark")
+        .click_accesskit();
+    h.run_steps(4);
+    assert!(h.state().settings_open);
+    assert_eq!(h.state().theme.accent, Accent::Blue);
+    assert_eq!(h.state().theme.mode, Mode::Dark);
+    assert!(h.state().theme.reduced_motion);
+    assert_eq!(Theme::from_context(&h.ctx), h.state().theme.theme());
 }
 
 fn check_layout(width: f32, mode: Mode, scale: f32) {

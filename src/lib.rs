@@ -58,6 +58,7 @@ pub use widgets::{
     StatsLayout, Step, Stepper, StepperResponse, StepperState, StepperVariant, Tab, Tabs,
     TabsResponse, TabsVariant, Tooltip, TooltipPosition, Trend, TrendDirection, TrendSentiment,
 };
+pub use widgets::{Activity, ActivityItem, ThemePicker, ThemePickerResponse, ThemePreferences};
 pub use widgets::{
     AlertDialog, AlertResult, ConfirmDialog, ConfirmResult, PromptDialog, PromptResult,
 };

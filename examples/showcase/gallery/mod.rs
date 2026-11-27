@@ -1,4 +1,6 @@
 mod actions;
+mod activity;
+mod appearance;
 mod chips;
 mod collection;
 mod colors;
@@ -227,6 +229,8 @@ impl Showcase {
                             Page::Modals => self.overlays.modals(ui),
                             Page::DialogPresets => self.dialogs.show(ui),
                             Page::DescriptionList => self.descriptions.show(ui),
+                            Page::Activity => activity::show(ui),
+                            Page::ThemePicker => appearance::show(ui, self),
                             Page::Drawers => self.overlays.drawers(ui),
                             Page::Toasts => self.notifications.show(ui),
                             Page::DataTables => self.tabular.show(ui),

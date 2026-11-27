@@ -32,6 +32,7 @@ to read in one sitting and complete enough to feel like a product.
   configuration and local fixtures, never machine credentials or external APIs.
 - **Shared shell.** `examples/support/` holds the theme switcher, sidebar
   frame, status strip and fictional-data helpers, included with `#[path]`.
+  DutchyAgent's settings use the library's [ThemePicker](theme-picker.md).
   Once stable it informs an AppShell composition for the library.
 - **Quality bar.** Fully keyboard-operable flows, polite announcements for
   asynchronous completion, light and dark modes at 1x, 1.5x and 2x, kittest
@@ -157,7 +158,8 @@ DutchyNotes (Markdown notes with a preview split, folder tree and fuzzy
 search), DutchyBoard (kanban columns with reorderable cards), an onboarding
 wizard with Stepper and PinInput, and DutchyLogs over the LogViewer candidate.
 Preferences live inside each application as a settings Drawer, adopting
-ThemePicker, KeyRecorder and [PathInput](forms.md#path-input) where needed.
+[ThemePicker](theme-picker.md), KeyRecorder and [PathInput](forms.md#path-input)
+where needed.
 
 ## Order
 

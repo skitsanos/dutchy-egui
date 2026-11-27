@@ -8,3 +8,4 @@
 **/snapshots/**/*.new.png
 **/snapshots/**/*.old.png
 .idea/
+docs/feat/

@@ -4,6 +4,12 @@
 
 - Add DescriptionList with aligned, wrapping metadata rows, a stacked
   narrow layout, and optional keyed copy actions (DS-132).
+- Add Activity with keyed events, square tone markers, and an optional
+  connected timeline (DS-133).
+- Add ThemePicker with accent swatches, light and dark appearance, and
+  reduced-motion requests. DutchyAgent uses it in settings (DS-134).
+- Segmented options are children of their named radio group in the
+  accessibility tree (DS-134).
 
 ## 1.13.0 — 2026-11-27
 

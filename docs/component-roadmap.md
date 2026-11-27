@@ -31,10 +31,9 @@ Issues Ledger ticket before work starts.
 3. **Small wins.** [Dialog presets](modals-drawers.md#dialog-presets) ship
    with typed results and an optional exact-text confirmation.
    [DescriptionList](description-list.md) ships with aligned, wrapping label
-   and value rows and optional copy actions. **Activity**, the port of the web
-   activity panel (accent-edged surface, colored square markers, title and
-   time) with a vertical connector variant; **ThemePicker** combining accent
-   swatches, mode and reduced motion in one settings control.
+   and value rows and optional copy actions. [Activity](activity.md) adds a
+   read-only feed and a timeline. [ThemePicker](theme-picker.md) groups preset
+   accents, light and dark appearance, and reduced motion.
    [Sidebar](sidebar.md) ships with labels, counts and a compact icon rail.
    The Showcase export workspace pairs it with
    [OptionTileGroup](form-primitives.md#option-tiles), a

@@ -102,6 +102,9 @@ impl<'a, T: Clone + PartialEq> Segmented<'a, T> {
         };
         let size = vec2(segment * count + 2.0 * border::STANDARD, self.size.height());
         let (outer, mut response) = ui.allocate_exact_size(size, Sense::hover());
+        response.widget_info(|| {
+            WidgetInfo::labeled(Role::RadioGroup, ui.is_enabled(), self.name.as_ref())
+        });
         let tab_index = self
             .options
             .iter()
@@ -113,7 +116,11 @@ impl<'a, T: Clone + PartialEq> Segmented<'a, T> {
                 pos2(inner.left() + segment * index as f32, inner.top()),
                 vec2(segment, inner.height()),
             );
-            let mut child = ui.new_child(UiBuilder::new().max_rect(rect));
+            let mut child = ui.new_child(
+                UiBuilder::new()
+                    .max_rect(rect)
+                    .accessibility_parent(response.id),
+            );
             if !option.enabled {
                 child.disable();
             }
@@ -150,9 +157,6 @@ impl<'a, T: Clone + PartialEq> Segmented<'a, T> {
                 StrokeKind::Inside,
             );
         }
-        response.widget_info(|| {
-            WidgetInfo::labeled(Role::RadioGroup, ui.is_enabled(), self.name.as_ref())
-        });
         if changed {
             response.mark_changed();
         }

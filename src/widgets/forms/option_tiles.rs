@@ -15,6 +15,7 @@ use std::borrow::Cow;
 enum Preview {
     Icon(Icon),
     Ratio(u16, u16),
+    Swatch(egui::Color32),
 }
 
 /// A keyed choice with an optional visual preview.
@@ -48,6 +49,11 @@ impl<'a, T> OptionTile<'a, T> {
     /// Draw a proportional outline. A zero dimension is treated as one.
     pub fn aspect_ratio(mut self, width: u16, height: u16) -> Self {
         self.preview = Some(Preview::Ratio(width.max(1), height.max(1)));
+        self
+    }
+
+    pub(in crate::widgets) fn swatch(mut self, color: egui::Color32) -> Self {
+        self.preview = Some(Preview::Swatch(color));
         self
     }
 
@@ -293,15 +299,45 @@ fn paint<T>(ui: &Ui, theme: Theme, tile: &OptionTile<'_, T>, response: &Response
                     StrokeKind::Inside,
                 );
             }
+            Preview::Swatch(color) => {
+                painter.rect(
+                    preview_box,
+                    0,
+                    color,
+                    Stroke::new(border::THIN, ink),
+                    StrokeKind::Inside,
+                );
+            }
         }
     }
+    paint_label(ui, theme, tile, &painter, rect, ink);
+    paint_focus_inside(
+        ui,
+        response,
+        if selected { p.background } else { p.primary },
+    );
+}
+
+fn paint_label<T>(
+    ui: &Ui,
+    theme: Theme,
+    tile: &OptionTile<'_, T>,
+    painter: &egui::Painter,
+    rect: Rect,
+    ink: egui::Color32,
+) {
+    let swatch = matches!(tile.preview, Some(Preview::Swatch(_)));
     let mut job = Text::new(tile.option.label.replace(['\r', '\n'], " "))
-        .size(TextSize::Sm)
+        .size(if swatch { TextSize::Xs } else { TextSize::Sm })
         .weight(Weight::SemiBold)
         .color(TextColor::Custom(ink))
         .layout_job(&theme, f32::INFINITY);
     job.wrap =
         egui::text::TextWrapping::truncate_at_width((rect.width() - space::SM * 2.0).max(0.0));
+    if swatch {
+        job.wrap.max_rows = 2;
+        job.wrap.break_anywhere = false;
+    }
     let galley = ui.fonts_mut(|fonts| fonts.layout_job(job));
     let center_y = if tile.preview.is_some() {
         rect.bottom() - space::XL
@@ -312,10 +348,5 @@ fn paint<T>(ui: &Ui, theme: Theme, tile: &OptionTile<'_, T>, response: &Response
         pos2(rect.center().x, center_y) - galley.size() / 2.0,
         galley,
         ink,
-    );
-    paint_focus_inside(
-        ui,
-        response,
-        if selected { p.background } else { p.primary },
     );
 }

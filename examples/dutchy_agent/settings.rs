@@ -5,7 +5,7 @@ use crate::{
 };
 use dutchy_egui::{
     Drawer, DrawerWidth, Field, Input, OverlayOptions, Segmented, Select, SelectOption, Switch,
-    Text, TextColor, Textarea, tokens::space,
+    Text, TextColor, Textarea, ThemePicker, tokens::space,
 };
 use egui::Context;
 
@@ -95,7 +95,10 @@ pub(crate) fn show(app: &mut App, ctx: &Context) {
                 });
             ui.add_space(space::LG);
             ui.add(Text::label("Appearance"));
-            app.theme.controls(ui);
+            if let Some(next) = ThemePicker::new("appearance", app.theme).show(ui).requested {
+                app.theme = next;
+                next.theme().apply(ui.ctx());
+            }
         });
     app.settings_open = open;
 }

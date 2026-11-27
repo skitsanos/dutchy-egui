@@ -2,6 +2,7 @@
 
 mod accordion;
 mod actions;
+mod activity;
 mod alert;
 mod avatar;
 mod badge;
@@ -46,6 +47,7 @@ mod status_bar;
 mod stepper;
 mod table;
 mod tabs;
+mod theme_picker;
 mod toast;
 mod tooltip;
 mod tree_view;
@@ -58,6 +60,7 @@ pub use actions::{
     IconButton, ToggleButton, Toolbar, ToolbarEvent, ToolbarItem, ToolbarOrientation,
     ToolbarResponse,
 };
+pub use activity::{Activity, ActivityItem};
 pub use alert::{Alert, AlertResponse, AlertVariant};
 pub use avatar::{Avatar, AvatarVariant, Presence};
 pub use badge::{Badge, BadgeVariant};
@@ -97,6 +100,7 @@ pub use stats::{
 pub use status_bar::{StatusAlign, StatusBar, StatusBarResponse, StatusItem, StatusTone};
 pub use stepper::{Step, Stepper, StepperResponse, StepperState, StepperVariant};
 pub use tabs::{Tab, Tabs, TabsResponse, TabsVariant};
+pub use theme_picker::{ThemePicker, ThemePickerResponse, ThemePreferences};
 pub use tooltip::{Tooltip, TooltipPosition};
 pub use upload::{
     FileInfo, FileItem, FileList, FileListResponse, FileRejection, FileRejectionReason, FileRules,

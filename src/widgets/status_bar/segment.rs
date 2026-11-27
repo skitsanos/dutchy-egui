@@ -6,7 +6,7 @@ use crate::{
     tokens::{Palette, status_bar as tokens},
 };
 use egui::{
-    Color32, Galley, Id, Rect, Response, Sense, Ui, UiBuilder, WidgetInfo,
+    Galley, Id, Rect, Response, Sense, Ui, UiBuilder, WidgetInfo,
     accesskit::{Live, Role},
     pos2, vec2,
 };
@@ -127,17 +127,6 @@ fn single_line(text: &str) -> Cow<'_, str> {
         text.replace("\r\n", " ").replace(['\r', '\n'], " ").into()
     } else {
         Cow::Borrowed(text)
-    }
-}
-
-fn tone_color(tone: StatusTone, p: &Palette) -> Color32 {
-    match tone {
-        StatusTone::Default => p.foreground,
-        StatusTone::Primary => p.primary,
-        StatusTone::Success => p.success,
-        StatusTone::Warning => p.warning,
-        StatusTone::Destructive => p.destructive,
-        StatusTone::Info => p.info,
     }
 }
 
@@ -274,7 +263,7 @@ fn paint<K>(ui: &Ui, response: &Response, item: &StatusItem<'_, K>, parts: Parts
 
 /// Icon or tone marker, starting at `start` on the segment's middle line.
 fn paint_lead<K>(ui: &Ui, item: &StatusItem<'_, K>, start: egui::Pos2, p: &Palette) {
-    let tone = tone_color(item.tone, p);
+    let tone = item.tone.color(p);
     if let Some(icon) = item.icon {
         let side = vec2(tokens::ICON, tokens::ICON);
         let center = pos2(start.x + tokens::ICON / 2.0, start.y);

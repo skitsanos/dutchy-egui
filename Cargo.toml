@@ -15,7 +15,7 @@ include = [
     "/src/**", "/assets/**", "/docs/**",
     "/scripts/prepare_fonts.py", "/.clippy.toml", "/AGENTS.md", "/README.md",
     "/LICENSE", "/THIRD_PARTY.md", "/CHANGELOG.md", "/Cargo.lock",
-    "!/**/.env", "!/**/.env.*",
+    "!/docs/feat/**", "!/**/.env", "!/**/.env.*",
 ]
 
 [features]
