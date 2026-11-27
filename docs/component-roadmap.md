@@ -30,8 +30,8 @@ Issues Ledger ticket before work starts.
    host values.
 3. **Small wins.** [Dialog presets](modals-drawers.md#dialog-presets) ship
    with typed results and an optional exact-text confirmation.
-   **DescriptionList** for label and value
-   rows with alignment, wrapping and copy; **Activity**, the port of the web
+   [DescriptionList](description-list.md) ships with aligned, wrapping label
+   and value rows and optional copy actions. **Activity**, the port of the web
    activity panel (accent-edged surface, colored square markers, title and
    time) with a vertical connector variant; **ThemePicker** combining accent
    swatches, mode and reduced motion in one settings control.

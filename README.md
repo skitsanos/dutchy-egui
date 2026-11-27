@@ -100,9 +100,9 @@ DutchyMail sketches a three-pane mail client: `cargo run --example dutchy_mail -
   Dropdown, CommandPalette, Breadcrumbs, Pagination, Stepper.
 - **Overlays:** Modal and Drawer with native modality and focus return;
   ConfirmDialog, AlertDialog and PromptDialog presets.
-- **Data and media:** DataTable, Image, Gallery, Lightbox, MediaCard,
-  FileUpload with drag and drop, and the Scribble drawing canvas with SVG and
-  PNG export.
+- **Data and media:** DataTable, DescriptionList, Image, Gallery, Lightbox,
+  MediaCard, FileUpload with drag and drop, and the Scribble drawing canvas
+  with SVG and PNG export.
 - **Documentation:** Markdown and CodeBlock with native links and copy.
 - **Layout and typography:** Container, Flex, ResponsiveGrid, Text, and design
   tokens for color, spacing, borders, control sizes and motion.

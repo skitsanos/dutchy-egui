@@ -4,6 +4,7 @@ mod collection;
 mod colors;
 mod command_surfaces;
 mod components;
+mod description_list;
 mod dialog_presets;
 mod disclosures;
 mod export_studio;
@@ -93,6 +94,7 @@ pub struct Showcase {
     pub stepping: stepping::SteppingState,
     pub overlays: overlays::OverlayState,
     pub dialogs: dialog_presets::DialogPresets,
+    pub descriptions: description_list::DescriptionListDemo,
     pub notifications: notifications::NotificationState,
     pub tabular: tabular::TableState,
     #[cfg(feature = "markdown")]
@@ -143,6 +145,7 @@ impl Default for Showcase {
             stepping: stepping::SteppingState::default(),
             overlays: overlays::OverlayState::default(),
             dialogs: dialog_presets::DialogPresets::default(),
+            descriptions: description_list::DescriptionListDemo::default(),
             notifications: notifications::NotificationState::default(),
             tabular: tabular::TableState::default(),
             #[cfg(feature = "markdown")]
@@ -223,6 +226,7 @@ impl Showcase {
                             Page::Stepper => stepping::show(ui, &mut self.stepping),
                             Page::Modals => self.overlays.modals(ui),
                             Page::DialogPresets => self.dialogs.show(ui),
+                            Page::DescriptionList => self.descriptions.show(ui),
                             Page::Drawers => self.overlays.drawers(ui),
                             Page::Toasts => self.notifications.show(ui),
                             Page::DataTables => self.tabular.show(ui),

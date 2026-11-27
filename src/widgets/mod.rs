@@ -13,6 +13,7 @@ mod close;
 mod code_block;
 mod combobox;
 mod command_palette;
+mod description_list;
 mod dropdown;
 mod empty_state;
 mod filter_chip_group;
@@ -69,6 +70,7 @@ pub use chip::{Chip, ChipResponse};
 pub use code_block::{CodeBlock, CodeHighlighter, CodeSpan};
 pub use combobox::{Combobox, ComboboxResponse};
 pub use command_palette::{CommandPalette, CommandPaletteResponse};
+pub use description_list::{DescriptionItem, DescriptionList, DescriptionListResponse};
 pub use dropdown::{Dropdown, DropdownAlign, DropdownResponse};
 pub use empty_state::{EmptyState, EmptyStateIcon, EmptyStateResponse, EmptyStateVariant};
 pub use filter_chip_group::{

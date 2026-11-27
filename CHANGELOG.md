@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add DescriptionList with aligned, wrapping metadata rows, a stacked
+  narrow layout, and optional keyed copy actions (DS-132).
+
 ## 1.13.0 — 2026-11-27
 
 - Add confirm, alert, and prompt dialog presets with typed outcomes,
