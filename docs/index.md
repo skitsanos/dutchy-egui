@@ -20,7 +20,8 @@ Start with [setup, themes and fonts](getting-started.md) and the
   [tooltips and layout](tooltips-layout.md), [SplitPane](split-pane.md),
   [InlineEdit](inline-edit.md), [StatusBar](status-bar.md), [Avatar](avatar.md),
   [DescriptionList](description-list.md), [Activity](activity.md),
-  [ThemePicker](theme-picker.md)
+  [ThemePicker](theme-picker.md), [Popover](popover.md),
+  [BackgroundTasks](background-tasks.md)
 - [Lists](lists.md), [TreeView](tree-view.md), [Sidebar](sidebar.md), [data tables](data-tables.md),
   [images, galleries and lightboxes](images-galleries-lightboxes.md),
   [URL images](url-images.md), [file uploads](file-uploads.md), [Scribble and export](scribble-export.md)

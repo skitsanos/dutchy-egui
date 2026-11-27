@@ -1,4 +1,5 @@
-use super::{focus, rows};
+use super::rows;
+use crate::widgets::action_focus as focus;
 use egui::{Id, IdSalt, Response, Ui, UiBuilder, WidgetInfo};
 use std::borrow::Cow;
 

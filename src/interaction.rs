@@ -1,7 +1,37 @@
 //! Shared focus-visible policy and sharp focus geometry.
 
 use crate::tokens::border;
-use egui::{Color32, Id, Pos2, Response, Stroke, StrokeKind, Ui, Vec2};
+use egui::{Color32, Event, Id, Key, PointerButton, Pos2, Response, Stroke, StrokeKind, Ui, Vec2};
+
+/// Native activation with keyboard auto-repeat filtered out.
+pub(crate) fn activated(response: &Response) -> bool {
+    response.enabled()
+        && response.clicked()
+        && (response.clicked_by(PointerButton::Primary)
+            || response.ctx.input(|i| {
+                let mut keys = i.events.iter().filter_map(|event| match event {
+                    Event::Key {
+                        key: Key::Enter | Key::Space,
+                        pressed: true,
+                        repeat,
+                        ..
+                    } => Some(*repeat),
+                    _ => None,
+                });
+                match keys.next() {
+                    None | Some(false) => true,
+                    Some(true) => {
+                        keys.any(|repeat| !repeat)
+                            || i.events.iter().any(|event| {
+                                matches!(event, Event::AccessKitActionRequest(request)
+                                    if request.action == egui::accesskit::Action::Click
+                                    && request.target_tree == egui::accesskit::TreeId::ROOT
+                                    && request.target_node == response.id.accesskit_id())
+                            })
+                    }
+                }
+            }))
+}
 
 /// Reveal a focused control once: when focus arrives, or when layout moved it
 /// relative to `anchor` (its container's content origin). User scrolling moves

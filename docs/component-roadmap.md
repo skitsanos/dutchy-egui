@@ -34,6 +34,8 @@ Issues Ledger ticket before work starts.
    and value rows and optional copy actions. [Activity](activity.md) adds a
    read-only feed and a timeline. [ThemePicker](theme-picker.md) groups preset
    accents, light and dark appearance, and reduced motion.
+   [Popover](popover.md) gives ordinary controls an anchored surface and
+   houses the artwork filters in Showcase.
    [Sidebar](sidebar.md) ships with labels, counts and a compact icon rail.
    The Showcase export workspace pairs it with
    [OptionTileGroup](form-primitives.md#option-tiles), a
@@ -42,8 +44,9 @@ Issues Ledger ticket before work starts.
 4. **Dashboards.** A repository-owned charts family: sparkline, bar, donut,
    gauge and calendar heatmap with flat fills, square markers, token colors,
    hover tooltips, host-formatted labels and an accessible text summary. No
-   plotting crate. **BackgroundTasks** lists running operations with progress,
-   cancel and retry and feeds a StatusBar segment. **Calendar** exposes a month
+   plotting crate. [BackgroundTasks](background-tasks.md) lists running and
+   failed work and returns cancel and retry requests. The Export workspace
+   composes it with StatusBar and Activity. **Calendar** exposes a month
    grid with event markers and range selection over the date math already
    behind DatePicker.
 
@@ -70,7 +73,6 @@ dashboards milestone; see [example applications](example-applications.md).
 | AvatarGroup | Stacked avatars with an overflow count and one accessible summary; compose Avatar |
 | Reorderable lists / richer drag and drop | Arrange application-owned records with keyboard alternatives |
 | PinInput / MaskedInput | Fixed-length code boxes and formatted entry for sign-in and identifier forms |
-| Popover | Anchored rich content beyond menus, reusing the overlay foundations |
 | HSV/HSL color entry and palette history | Extend the picker; keep persistence with the host |
 
 ## Not planned from the web inventory

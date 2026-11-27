@@ -1,10 +1,12 @@
 //! Dutchy components, implemented with egui primitives.
 
 mod accordion;
+mod action_focus;
 mod actions;
 mod activity;
 mod alert;
 mod avatar;
+mod background_tasks;
 mod badge;
 mod breadcrumbs;
 mod button;
@@ -33,6 +35,7 @@ mod nav_icon;
 mod navigation;
 mod overlay;
 mod pagination;
+mod popover;
 mod popup_focus;
 mod progress;
 mod scribble;
@@ -63,6 +66,10 @@ pub use actions::{
 pub use activity::{Activity, ActivityItem};
 pub use alert::{Alert, AlertResponse, AlertVariant};
 pub use avatar::{Avatar, AvatarVariant, Presence};
+pub use background_tasks::{
+    BackgroundTask, BackgroundTaskRequest, BackgroundTaskStatus, BackgroundTasks,
+    BackgroundTasksResponse,
+};
 pub use badge::{Badge, BadgeVariant};
 pub use breadcrumbs::{
     BreadcrumbIconPainter, BreadcrumbItem, BreadcrumbSeparator, Breadcrumbs, BreadcrumbsResponse,
@@ -87,6 +94,7 @@ pub use menu::{Menu, MenuEvent, MenuIconPainter, MenuItem, MenuItemVariant, Menu
 pub use menu_bar::{MenuBar, MenuBarItem, MenuBarResponse, MenuBarState};
 pub use multi_select::{MultiSelect, MultiSelectRequest, MultiSelectResponse};
 pub use pagination::{Pagination, PaginationResponse, PaginationVariant};
+pub use popover::{Popover, PopoverDismissal, PopoverResponse};
 pub use progress::{Progress, ProgressVariant};
 pub use search::SearchState;
 pub use searchable_select::{SearchableSelect, SearchableSelectResponse};

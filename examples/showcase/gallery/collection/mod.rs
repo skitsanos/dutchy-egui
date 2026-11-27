@@ -1,9 +1,10 @@
+mod filters;
 mod search;
 use super::media::{art, pending};
 use dutchy_egui::{
-    Button, ButtonVariant, Checkbox, ColumnWidth, ControlSize, EmptyState, GalleryItem, Lightbox,
-    MediaCard, OverlayOptions, ResponsiveGrid, SearchInput, Select, SelectOption, Spacing, Text,
-    TextColor, TextSize, tokens::space,
+    Button, ButtonVariant, ColumnWidth, ControlSize, EmptyState, GalleryItem, Lightbox, MediaCard,
+    OverlayOptions, ResponsiveGrid, SearchInput, Select, SelectOption, Spacing, Text, TextColor,
+    TextSize, tokens::space,
 };
 use egui::{Id, Key, Modifiers, TextureHandle, Ui, load::SizedTexture, vec2};
 
@@ -15,6 +16,7 @@ pub struct CollectionState {
     sort: Option<u8>,
     category: u8,
     only_saved: bool,
+    filters_open: bool,
     opener: Option<Id>,
     changes: usize,
     opens: usize,
@@ -33,6 +35,7 @@ impl Default for CollectionState {
             sort: Some(0),
             category: 0,
             only_saved: false,
+            filters_open: false,
             opener: None,
             changes: 0,
             opens: 0,
@@ -74,30 +77,7 @@ impl CollectionState {
         ui.add(Text::new("A searchable collection of original Dutchy artwork. Preview and save are independent application actions.").color(TextColor::Muted));
         ui.add_space(space::LG);
         let search_id = self.toolbar(ui);
-        ui.horizontal_wrapped(|ui| {
-            for (index, label) in ["All artworks", "Architecture", "Graphic"]
-                .into_iter()
-                .enumerate()
-            {
-                if ui
-                    .add(Button::new(label).size(ControlSize::Small).variant(
-                        if self.category == index as u8 {
-                            ButtonVariant::Primary
-                        } else {
-                            ButtonVariant::Outline
-                        },
-                    ))
-                    .clicked()
-                {
-                    self.category = index as u8;
-                }
-            }
-            ui.add(Checkbox::new(
-                "saved-only",
-                &mut self.only_saved,
-                "Saved only",
-            ));
-        });
+        self.filters(ui);
         ui.add_space(space::LG);
         let indices = self.filtered();
         ui.add(

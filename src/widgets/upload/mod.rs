@@ -1,4 +1,3 @@
-mod focus;
 mod icon;
 mod list;
 mod policy;

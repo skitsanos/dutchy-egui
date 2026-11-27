@@ -188,7 +188,13 @@ fn artwork_browser_filters_clears_saves_and_opens_host_owned_previews() {
     h.run();
     assert!(h.state().collection.query.is_empty());
     h.get_by_label("Save Purple tower");
-    h.get_by_label("Saved only").click();
+    h.get_by_role_and_label(Role::Button, "Filters").click();
+    h.run();
+    h.get_by_role_and_label(Role::Dialog, "Artwork filters");
+    h.get_by_role_and_label(Role::CheckBox, "Saved only")
+        .click();
+    h.run();
+    h.get_by_role_and_label(Role::Button, "Done").click();
     h.run();
     h.get_by_label("Unsave Canal houses").click();
     h.run();

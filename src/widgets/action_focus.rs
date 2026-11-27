@@ -1,3 +1,4 @@
+//! Restore focus when a host removes a row after an action.
 use egui::{Id, Ui};
 #[derive(Clone, Copy)]
 struct Pending {
@@ -8,6 +9,11 @@ pub(super) fn remember(ui: &Ui, root: Id, origin: Id, index: usize) {
     ui.ctx()
         .data_mut(|data| data.insert_temp(root.with("pending-focus"), Pending { origin, index }));
 }
+pub(super) fn forget(ui: &Ui, root: Id) {
+    ui.ctx()
+        .data_mut(|data| data.remove::<Pending>(root.with("pending-focus")));
+}
+
 pub(super) fn restore(ui: &Ui, root: Id, controls: &[Id], empty: Option<Id>) {
     let key = root.with("pending-focus");
     let Some(pending) = ui.ctx().data(|data| data.get_temp::<Pending>(key)) else {

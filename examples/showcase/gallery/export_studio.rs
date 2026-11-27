@@ -1,3 +1,5 @@
+mod tasks;
+
 use super::media::art;
 use dutchy_egui::{
     Button, Checkbox, Field, Icon, Image, ImageFit, Modal, ModalWidth, OptionTile, OptionTileGroup,
@@ -30,6 +32,7 @@ pub struct ExportStudio {
     note: String,
     note_height: f32,
     previews: Option<Vec<TextureHandle>>,
+    queue: tasks::ExportQueue,
 }
 
 impl Default for ExportStudio {
@@ -42,6 +45,7 @@ impl Default for ExportStudio {
             note: "Keep the skyline centered in the frame.".into(),
             note_height: 120.0,
             previews: None,
+            queue: tasks::ExportQueue::default(),
         }
     }
 }
@@ -67,6 +71,8 @@ impl ExportStudio {
             ui.add_space(space::LG);
             self.project(ui)
         };
+        ui.add_space(space::LG);
+        self.queue.show(ui, opener);
         self.dialog(ui, opener);
     }
 
@@ -157,10 +163,11 @@ impl ExportStudio {
                         )
                     });
                     ui.add_space(space::SM);
-                    ui.add(Button::new("Done")).clicked()
+                    ui.add(Button::new("Queue export")).clicked()
                 },
             );
         if result.is_some_and(|result| result.inner.1) {
+            self.queue.enqueue(ui.input(|i| i.time), ratio);
             self.open = false;
             ui.ctx().request_repaint();
         }

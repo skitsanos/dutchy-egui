@@ -62,6 +62,10 @@ pub use widgets::{Activity, ActivityItem, ThemePicker, ThemePickerResponse, Them
 pub use widgets::{
     AlertDialog, AlertResult, ConfirmDialog, ConfirmResult, PromptDialog, PromptResult,
 };
+pub use widgets::{
+    BackgroundTask, BackgroundTaskRequest, BackgroundTaskStatus, BackgroundTasks,
+    BackgroundTasksResponse, Popover, PopoverDismissal, PopoverResponse,
+};
 pub use widgets::{Combobox, ComboboxResponse};
 pub use widgets::{
     DataTable, DataTableResponse, TableAlign, TableColumn, TableColumnWidth, TableDensity,
