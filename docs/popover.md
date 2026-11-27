@@ -32,5 +32,15 @@ click and keep its focus.
 dismissal source. A disabled or clipped trigger closes the panel. The Media
 cards page in Showcase demonstrates host-owned filter values.
 
-Use Modal for a blocking dialog. Popover works inside a Modal. The first
-version covers one floating surface at a time and inline egui content.
+Selects, comboboxes, date pickers and menus work inside the panel. Their
+lists can extend past the surface; a click on one belongs to the content, and
+Escape closes an open list before it closes the panel.
+
+Use Modal for a blocking dialog. Popover works inside a Modal.
+
+## Limits
+
+- The panel is not modal: it does not trap focus or block the page behind.
+- A click outside closes the panel together with any list open inside it.
+- One popover per trigger. Nested popovers are not covered.
+- In a window narrower than the panel, the surface spans the full width.

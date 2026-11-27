@@ -1,11 +1,9 @@
 use super::super::{Modal, OverlayDismissal, OverlayOptions, render};
 use crate::{
     Button, ButtonVariant, Field, Input, ModalWidth, Text, commands::dispatch::ime_active,
+    interaction::activated,
 };
-use egui::{
-    Context, Event, Id, IdSalt, InputState, Key, Modifiers, PointerButton, Response, Ui,
-    accesskit::Role,
-};
+use egui::{Context, Event, Id, IdSalt, InputState, Key, Modifiers, Response, Ui, accesskit::Role};
 use std::borrow::Cow;
 
 pub(super) enum Action {
@@ -193,17 +191,6 @@ fn actions(
 
 fn interactive(ui: &Ui) -> bool {
     !ui.is_sizing_pass() && ui.memory(|memory| memory.top_modal_layer() == Some(ui.layer_id()))
-}
-
-fn activated(response: &Response) -> bool {
-    response.enabled()
-        && response.clicked()
-        && (response.clicked_by(PointerButton::Primary)
-            || response.ctx.input(|input| {
-                input.has_accesskit_action_request(response.id, egui::accesskit::Action::Click)
-                    || fresh_key(input, Key::Enter)
-                    || fresh_key(input, Key::Space)
-            }))
 }
 
 fn fresh_key(input: &InputState, key: Key) -> bool {

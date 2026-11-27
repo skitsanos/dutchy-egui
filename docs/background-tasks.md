@@ -27,6 +27,15 @@ When handling an action removes the focused task, focus moves to a surviving
 action or to the optional `.empty_focus(...)` target. Keep rendering the
 list with an empty slice for that transition.
 
+## Limits
+
+- A task is running or failed. Queued, paused and completed states belong to
+  the host, for example in an [Activity](activity.md) feed.
+- The Cancel and Retry labels, the "Failed" line and the progress names are
+  fixed English text.
+- Rows stop growing at 640 points and stack the action below the text in
+  narrow panes.
+
 Use an enclosing scroll area for long queues. The Export workspace in
 Showcase simulates preparation, progress, failure, retry, and completion.
 StatusBar shows job counts and Activity presents recent completed exports.

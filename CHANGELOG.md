@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Fix Popover closing when a list opened from its content is used: a click
+  on a Select, Combobox, date picker or menu list that extends past the
+  surface no longer dismisses the panel, and Escape closes an open Select
+  list first (DS-137).
+
 ## 1.14.0 — 2026-11-27
 
 - Add DescriptionList with aligned, wrapping metadata rows, a stacked

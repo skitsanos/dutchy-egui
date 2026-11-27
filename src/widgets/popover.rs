@@ -111,12 +111,15 @@ impl<'a> Popover<'a> {
             && ui.memory(|m| m.allows_interaction(trigger.layer_id));
         let mut dismissed = self.toggle(&trigger, &mut memory, frame, usable);
         let id = root.with("surface");
+        // Read before the content runs: a list closes itself on Escape.
+        let inner_open = Popup::is_any_open(ui.ctx());
         let popup = (*self.open)
             .then(|| self.surface(&trigger, id, content))
             .flatten();
         if let Some(shown) = &popup {
             set_bounds(id, &shown.response);
-            dismissed = dismissal(&trigger, &shown.response, memory.opened_frame != frame);
+            let settled = memory.opened_frame != frame;
+            dismissed = dismissal(&trigger, &shown.response, settled, inner_open);
             *self.open = dismissed.is_none();
         }
         memory.restore_pending |= !*self.open && (memory.was_open || dismissed.is_some());
@@ -253,9 +256,19 @@ fn screen_rect(response: &Response, rect: Rect) -> Rect {
         .map_or(rect, |transform| transform * rect)
 }
 
-fn dismissal(trigger: &Response, popup: &Response, settled: bool) -> Option<PopoverDismissal> {
+fn dismissal(
+    trigger: &Response,
+    popup: &Response,
+    settled: bool,
+    inner_open: bool,
+) -> Option<PopoverDismissal> {
     let ctx = &trigger.ctx;
     if popup.should_close() {
+        // egui flags the surface on every Escape. A list opened from the
+        // content takes that key first, as it does in Modal.
+        if inner_open && ctx.input(|i| i.key_pressed(Key::Escape)) {
+            return None;
+        }
         return Some(
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
                 PopoverDismissal::Escape
@@ -269,8 +282,17 @@ fn dismissal(trigger: &Response, popup: &Response, settled: bool) -> Option<Popo
         && ctx.pointer_interact_pos().is_some_and(|pos| {
             !screen_rect(trigger, trigger.interact_rect).contains(pos)
                 && !screen_rect(popup, popup.rect).contains(pos)
+                && !on_inner_surface(trigger, popup, pos)
         });
     outside.then_some(PopoverDismissal::Outside)
+}
+
+/// A list or menu opened from the content can extend past the surface.
+/// A click on it belongs to the content, so it does not dismiss the popover.
+fn on_inner_surface(trigger: &Response, popup: &Response, pos: egui::Pos2) -> bool {
+    trigger.ctx.layer_id_at(pos).is_some_and(|layer| {
+        layer != trigger.layer_id && layer != popup.layer_id && layer.order >= popup.layer_id.order
+    })
 }
 
 fn restore_focus(trigger: &Response, surface: egui::Id, usable: bool) -> bool {

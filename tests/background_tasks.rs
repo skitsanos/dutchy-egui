@@ -5,8 +5,13 @@ mod common;
 use dutchy_egui::{
     Accent, BackgroundTask, BackgroundTaskRequest, BackgroundTaskStatus, BackgroundTasks, Button,
     Mode, Theme,
+    tokens::{border, space},
 };
-use egui::{Key, Rect, Ui, accesskit::Role, vec2};
+use egui::{
+    Event, Key, Modifiers, Rect, Ui,
+    accesskit::{Action, ActionRequest, Role},
+    vec2,
+};
 use egui_kittest::{
     Harness,
     kittest::{NodeT, Queryable},
@@ -19,6 +24,9 @@ struct Host {
     enabled: bool,
     inherited: bool,
     surface: Rect,
+    /// Height of an enclosing scroll area, and the part of it on screen.
+    viewport: Option<f32>,
+    visible: Rect,
 }
 
 impl Default for Host {
@@ -42,6 +50,8 @@ impl Default for Host {
             enabled: true,
             inherited: true,
             surface: Rect::NOTHING,
+            viewport: None,
+            visible: Rect::NOTHING,
         }
     }
 }
@@ -49,11 +59,21 @@ impl Default for Host {
 impl Host {
     fn show(&mut self, ui: &mut Ui) {
         let start = ui.add(Button::new("New export"));
+        let Some(height) = self.viewport else {
+            return self.list(ui, start.id);
+        };
+        let area = egui::ScrollArea::vertical()
+            .max_height(height)
+            .show(ui, |ui| self.list(ui, start.id));
+        self.visible = area.inner_rect;
+    }
+
+    fn list(&mut self, ui: &mut Ui, start: egui::Id) {
         let result = ui
             .add_enabled_ui(self.inherited, |ui| {
                 BackgroundTasks::new("tasks", &self.items)
                     .accessible_name("Export jobs")
-                    .empty_focus(start.id)
+                    .empty_focus(start)
                     .enabled(self.enabled)
                     .show(ui)
             })
@@ -190,4 +210,95 @@ fn actions_fit_wide_and_stacked_rows_at_multiple_themes_and_scales() {
             }
         }
     }
+}
+
+fn repeat(key: Key) -> Event {
+    Event::Key {
+        key,
+        physical_key: Some(key),
+        pressed: true,
+        repeat: true,
+        modifiers: Modifiers::NONE,
+    }
+}
+
+#[test]
+fn a_held_key_requests_once_and_an_assistive_click_still_arrives() {
+    let mut h = harness(580.0, Mode::Light, 1.0);
+    h.run();
+    h.get_by_role_and_label(Role::Button, "Retry Save thumbnail")
+        .focus();
+    h.run();
+    h.key_down(Key::Enter);
+    h.run_steps(2);
+    assert_eq!(h.state().requests, [BackgroundTaskRequest::Retry(30)]);
+    for _ in 0..3 {
+        h.event(repeat(Key::Enter));
+        h.run_steps(2);
+    }
+    assert_eq!(h.state().requests, [BackgroundTaskRequest::Retry(30)]);
+
+    // The key is still repeating when assistive technology clicks another action.
+    let (target_node, target_tree) = h
+        .get_by_role_and_label(Role::Button, "Cancel Build preview")
+        .accesskit_node()
+        .locate();
+    h.input_mut().events = vec![
+        repeat(Key::Enter),
+        Event::AccessKitActionRequest(ActionRequest {
+            action: Action::Click,
+            target_node,
+            target_tree,
+            data: None,
+        }),
+    ];
+    h.run_steps(2);
+    assert_eq!(
+        h.state().requests,
+        [
+            BackgroundTaskRequest::Retry(30),
+            BackgroundTaskRequest::Cancel(20)
+        ]
+    );
+}
+
+#[test]
+fn rows_are_positioned_list_items_and_stop_growing_at_the_width_cap() {
+    let mut h = harness(900.0, Mode::Light, 1.0);
+    h.run();
+    let rows: Vec<_> = h.query_all_by_role(Role::ListItem).collect();
+    assert_eq!(rows.len(), 3);
+    for (index, row) in rows.iter().enumerate() {
+        assert_eq!(row.accesskit_node().position_in_set(), Some(index));
+        assert_eq!(row.accesskit_node().size_of_set(), Some(3));
+    }
+    let capped = h.state().surface.width();
+    assert!(
+        capped <= 640.0 + 2.0 * (space::MD + border::THIN),
+        "{capped}"
+    );
+    h.set_size(vec2(1200.0, 640.0)).run();
+    assert_eq!(h.state().surface.width(), capped);
+}
+
+#[test]
+fn a_focused_action_scrolls_into_view() {
+    let mut h = harness(580.0, Mode::Light, 1.0);
+    h.state_mut().viewport = Some(80.0);
+    h.run();
+    let hidden = h
+        .get_by_role_and_label(Role::Button, "Retry Save thumbnail")
+        .rect();
+    assert!(!h.state().visible.intersects(hidden));
+    h.get_by_role_and_label(Role::Button, "Retry Save thumbnail")
+        .focus();
+    h.run_steps(3);
+    let action = h
+        .get_by_role_and_label(Role::Button, "Retry Save thumbnail")
+        .rect();
+    assert!(
+        h.state().visible.contains_rect(action),
+        "{action:?} outside {:?}",
+        h.state().visible
+    );
 }
