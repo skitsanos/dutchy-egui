@@ -77,6 +77,12 @@ impl Memory {
         if ctx.input(|i| i.key_down(Key::Enter) || i.key_down(Key::Space)) {
             return;
         }
+        // A repeat can share the release frame. The opener may still read
+        // that press after focus is restored, so retry on the next frame.
+        if ctx.input(|i| i.key_pressed(Key::Enter) || i.key_pressed(Key::Space)) {
+            ctx.request_repaint();
+            return;
+        }
         let focused = ctx.memory(|m| m.focused());
         let host_moved_focus = focused
             .and_then(|id| ctx.read_response(id))

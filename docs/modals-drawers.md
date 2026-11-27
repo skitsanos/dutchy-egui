@@ -145,10 +145,10 @@ widget ID, not an unhashed Dutchy input salt. For example, a native
 Return focus defaults to the previously focused control. Prefer setting
 `return_focus: Some(trigger_response.id)` when opening by pointer, or provide a
 surviving replacement if the opener disappears. This target can change while the
-overlay is open. Restoration waits until egui releases the modal layer and the
-user releases Enter and Space, so a held key cannot activate the opener again.
-It skips missing/disabled targets and preserves an explicit host move to
-another control.
+overlay is open. Restoration waits until egui releases the modal layer, Enter
+and Space are up, and the frame contains no press for either key. It skips
+missing or disabled targets and preserves an explicit host move to another
+control.
 Allow subsequent frames after closing; conditionally omitting the component
 prevents this lifecycle from completing. No overlay state is serialized for you.
 

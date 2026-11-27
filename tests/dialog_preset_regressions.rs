@@ -2,8 +2,10 @@
 
 mod common;
 
-use dutchy_egui::{ConfirmDialog, PromptDialog, Theme};
-use egui::{Event, Key, Modifiers, accesskit::Role};
+use dutchy_egui::{
+    Accent, AlertDialog, AlertResult, ConfirmDialog, Mode, OverlayOptions, PromptDialog, Theme,
+};
+use egui::{Event, Id, Key, Modifiers, accesskit::Role};
 use egui_kittest::{
     Harness,
     kittest::{NodeT, Queryable},
@@ -115,6 +117,86 @@ fn a_held_enter_answers_once_and_focus_returns_on_release() {
         assert!(h.get_by_label("Open preset").is_focused());
         assert!(!h.state().open);
     }
+}
+
+#[derive(Default)]
+struct LateOpener {
+    open: bool,
+    opener: Option<Id>,
+    opens: usize,
+    outcomes: Vec<AlertResult>,
+}
+
+#[test]
+fn an_enter_repeat_batched_with_release_cannot_reopen_the_dialog() {
+    repeat_with_release(Key::Enter, Mode::Light, 1.0);
+}
+
+#[test]
+fn a_space_repeat_batched_with_release_cannot_reopen_the_dialog() {
+    repeat_with_release(Key::Space, Mode::Dark, 2.0);
+}
+
+fn repeat_with_release(activation: Key, mode: Mode, scale: f32) {
+    let mut h = Harness::builder()
+        .with_size([800.0, 560.0])
+        .with_pixels_per_point(scale)
+        .with_context_setup(move |ctx| {
+            common::install(
+                ctx,
+                Theme::new(Accent::Orange, mode).with_reduced_motion(true),
+            );
+        })
+        .build_ui_state(
+            |ui, host: &mut LateOpener| {
+                let options = OverlayOptions::default().return_focus(host.opener);
+                let result =
+                    AlertDialog::new("alert", &mut host.open, "Notice", "Export complete.")
+                        .options(options)
+                        .show(ui.ctx());
+                host.outcomes.extend(result);
+
+                // The opener reads key events after the dialog can restore its focus.
+                let opener = ui.button("Open alert");
+                host.opener = Some(opener.id);
+                if opener.clicked() {
+                    host.open = true;
+                    host.opens += 1;
+                }
+            },
+            LateOpener::default(),
+        );
+    h.get_by_label("Open alert").focus();
+    h.run_steps(2);
+    h.key_press(Key::Enter);
+    h.run_steps(5);
+    assert_eq!(h.state().opens, 1);
+    assert!(h.get_by_label("OK").is_focused());
+
+    h.key_down(activation);
+    h.run_steps(4);
+    assert!(!h.state().open);
+    assert_eq!(h.state().outcomes, [AlertResult::Acknowledged]);
+    assert!(!h.get_by_label("Open alert").is_focused());
+
+    h.input_mut().events = vec![
+        key(activation, true),
+        Event::Key {
+            key: activation,
+            physical_key: Some(activation),
+            pressed: false,
+            repeat: false,
+            modifiers: Modifiers::NONE,
+        },
+    ];
+    h.run_steps(5);
+    assert!(
+        !h.state().open,
+        "{activation:?} repeat reopened the alert in its release frame",
+    );
+    assert_eq!(h.state().opens, 1);
+    assert_eq!(h.state().outcomes, [AlertResult::Acknowledged]);
+    assert!(h.get_by_label("Open alert").is_focused());
 }
 
 #[test]

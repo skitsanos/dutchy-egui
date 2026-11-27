@@ -2,11 +2,12 @@
 
 ## Unreleased
 
+## 1.13.0 — 2026-11-27
+
 - Add confirm, alert, and prompt dialog presets with typed outcomes,
   keyboard actions, and optional exact-text confirmation (DS-131).
-- Modal, Drawer, Lightbox and the dialog presets return focus only after
-  Enter and Space are released, so a held key no longer activates the
-  opener again (DS-131).
+- Modal, Drawer, Lightbox and the dialog presets return focus after Enter
+  and Space are released and their final presses have cleared (DS-131).
 
 ## 1.12.0 — 2026-11-27
 
