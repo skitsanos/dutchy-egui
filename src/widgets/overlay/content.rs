@@ -18,7 +18,7 @@ pub(super) fn show<R, F>(
     width: f32,
     height: f32,
     body: impl FnOnce(&mut Ui) -> R,
-    footer: Option<impl FnOnce(&mut Ui) -> F>,
+    footer: Option<impl FnOnce(&mut Ui, &R) -> F>,
 ) -> Contents<(R, Option<F>)> {
     ui.set_width(width);
     ui.set_max_height(height);
@@ -49,7 +49,7 @@ pub(super) fn show<R, F>(
                     .inner_margin(margin())
                     .show(ui, |ui| {
                         ui.spacing_mut().item_spacing.y = space::SM;
-                        footer(ui)
+                        footer(ui, &body)
                     })
                     .inner
             });

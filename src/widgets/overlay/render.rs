@@ -33,13 +33,34 @@ pub(super) struct Config<'a> {
     pub placement: Placement,
     pub options: OverlayOptions,
 }
+
+pub(super) fn root_id(id: IdSalt) -> Id {
+    Id::unique(("dutchy-overlay", id))
+}
+
 pub(super) fn show<R, F>(
     config: Config<'_>,
     ctx: &Context,
     body: impl FnOnce(&mut Ui) -> R,
     footer: Option<impl FnOnce(&mut Ui) -> F>,
 ) -> Option<OverlayResponse<(R, Option<F>)>> {
-    let root = Id::unique(("dutchy-overlay", config.id));
+    show_with_focus(
+        config,
+        ctx,
+        body,
+        footer.map(|footer| move |ui: &mut Ui, _: &R| footer(ui)),
+        |_, _| None,
+    )
+}
+
+pub(super) fn show_with_focus<R, F>(
+    config: Config<'_>,
+    ctx: &Context,
+    body: impl FnOnce(&mut Ui) -> R,
+    footer: Option<impl FnOnce(&mut Ui, &R) -> F>,
+    default_focus: impl FnOnce(&R, Option<&F>) -> Option<Id>,
+) -> Option<OverlayResponse<(R, Option<F>)>> {
+    let root = root_id(config.id);
     let layer = LayerId::new(Order::Foreground, root);
     let mut memory = Memory::load(ctx, root);
     if !*config.open {
@@ -89,7 +110,9 @@ pub(super) fn show<R, F>(
             )
         });
     if !modal.inner.sizing {
-        memory.focus(ctx, layer, modal.inner.focus, &config.options);
+        let (body, footer) = &modal.inner.inner;
+        let focus = default_focus(body, footer.as_ref()).unwrap_or(modal.inner.focus);
+        memory.focus(ctx, layer, focus, &config.options);
     }
     let dismissed = super::dismissal(&modal, modal.inner.close, &config.options);
     if dismissed.is_some() {

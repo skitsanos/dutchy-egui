@@ -35,6 +35,7 @@ pub enum Page {
     Pagination,
     Stepper,
     Modals,
+    DialogPresets,
     Drawers,
     Toasts,
     DataTables,
@@ -60,7 +61,7 @@ impl Page {
     pub(crate) const FOUNDATION: [Self; 3] = [Self::Overview, Self::Typography, Self::Tokens];
 
     /// Component pages follow, sorted by display name.
-    pub(crate) const COMPONENTS: [Self; 47 + cfg!(feature = "markdown") as usize] = [
+    pub(crate) const COMPONENTS: [Self; 48 + cfg!(feature = "markdown") as usize] = [
         Self::Accordions,
         Self::Alerts,
         Self::Avatars,
@@ -71,6 +72,7 @@ impl Page {
         Self::Chips,
         Self::Colors,
         Self::DataTables,
+        Self::DialogPresets,
         Self::Drawers,
         Self::Dropdowns,
         Self::EmptyStates,
@@ -153,6 +155,7 @@ impl Page {
             Self::Pagination => "Pagination",
             Self::Stepper => "Stepper",
             Self::Modals => "Modals",
+            Self::DialogPresets => "Dialog presets",
             Self::Drawers => "Drawers",
             Self::Toasts => "Toasts",
             Self::DataTables => "Data tables",

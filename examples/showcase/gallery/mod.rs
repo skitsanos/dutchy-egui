@@ -4,6 +4,7 @@ mod collection;
 mod colors;
 mod command_surfaces;
 mod components;
+mod dialog_presets;
 mod disclosures;
 mod export_studio;
 mod filter_chips;
@@ -91,6 +92,7 @@ pub struct Showcase {
     pub navigation: navigation::NavigationState,
     pub stepping: stepping::SteppingState,
     pub overlays: overlays::OverlayState,
+    pub dialogs: dialog_presets::DialogPresets,
     pub notifications: notifications::NotificationState,
     pub tabular: tabular::TableState,
     #[cfg(feature = "markdown")]
@@ -140,6 +142,7 @@ impl Default for Showcase {
             navigation: navigation::NavigationState::default(),
             stepping: stepping::SteppingState::default(),
             overlays: overlays::OverlayState::default(),
+            dialogs: dialog_presets::DialogPresets::default(),
             notifications: notifications::NotificationState::default(),
             tabular: tabular::TableState::default(),
             #[cfg(feature = "markdown")]
@@ -219,6 +222,7 @@ impl Showcase {
                             Page::Pagination => navigation::pagination(ui, &mut self.navigation),
                             Page::Stepper => stepping::show(ui, &mut self.stepping),
                             Page::Modals => self.overlays.modals(ui),
+                            Page::DialogPresets => self.dialogs.show(ui),
                             Page::Drawers => self.overlays.drawers(ui),
                             Page::Toasts => self.notifications.show(ui),
                             Page::DataTables => self.tabular.show(ui),
@@ -246,6 +250,7 @@ impl Showcase {
             });
         self.media.render(ui.ctx());
         self.overlays.render(ui.ctx());
+        self.dialogs.render(ui.ctx());
         self.menus
             .commands(ui.ctx(), matches!(self.page, Page::Menus | Page::Toolbars));
         self.notifications.render(ui.ctx());

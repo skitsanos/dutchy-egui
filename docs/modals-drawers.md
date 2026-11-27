@@ -30,6 +30,51 @@ Closed overlays return `None` and do not invoke either content closure. Like
 other egui UIs, closures can run in sizing/layout passes: keep business effects
 behind actual activation results, rather than executing effects while drawing.
 
+## Dialog presets
+
+The presets bind the host's open flag and return a result once when the
+dialog closes. Call them every frame to let Modal restore focus. The host
+handles confirmation, acknowledgment, and submission.
+
+| Preset | Results | Initial focus |
+| --- | --- | --- |
+| `ConfirmDialog` | `Confirmed`, `Cancelled`, `Dismissed(reason)` | Cancel, or the editor with `require_text` |
+| `AlertDialog` | `Acknowledged`, `Dismissed(reason)` | Acknowledgment button |
+| `PromptDialog` | `Submitted(String)`, `Cancelled`, `Dismissed(reason)` | Prompt editor |
+
+Enter and Space activate the focused button. Enter in a prompt or
+confirmation editor submits only when the entry is valid. Escape and the
+header close button report their `OverlayDismissal` reasons. Backdrop
+dismissal is off by default. To enable it or customize focus, pass
+`OverlayOptions` to `.options(...)`. This replaces the preset's options,
+so include `.dismiss_on_backdrop(false)` when customizing other settings
+and keeping the preset behavior.
+
+```rust
+use dutchy_egui::{ConfirmDialog, ConfirmResult};
+
+fn archive(ctx: &egui::Context, open: &mut bool, typed: &mut String, archived: &mut bool) {
+    let result = ConfirmDialog::new("archive", open, "Archive project?", "Save a copy first.")
+        .confirm_label("Archive")
+        .destructive(true)
+        .require_text(typed, "ARCHIVE")
+        .show(ctx);
+    if result == Some(ConfirmResult::Confirmed) {
+        *archived = true;
+    }
+}
+```
+
+Use a fresh host-owned confirmation buffer when opening a destructive
+confirmation. The phrase must be nonempty and match exactly, including case
+and spaces. The editor is labelled "Confirmation text" and its help names
+the phrase; `.confirmation_label(...)` and `.confirmation_help(...)` replace
+that wording, for example in another language. A prompt keeps its draft
+through cancellation and dismissal.
+Use `.required(true)` to require a non-whitespace character. Submission
+returns the draft as entered. Showcase's **Dialog presets** page demonstrates
+all three outcomes.
+
 ## Presentation
 
 | Component | Width tokens | Surface |
@@ -100,8 +145,10 @@ widget ID, not an unhashed Dutchy input salt. For example, a native
 Return focus defaults to the previously focused control. Prefer setting
 `return_focus: Some(trigger_response.id)` when opening by pointer, or provide a
 surviving replacement if the opener disappears. This target can change while the
-overlay is open. Restoration waits until egui releases the modal layer, skips
-missing/disabled targets, and preserves an explicit host move to another control.
+overlay is open. Restoration waits until egui releases the modal layer and the
+user releases Enter and Space, so a held key cannot activate the opener again.
+It skips missing/disabled targets and preserves an explicit host move to
+another control.
 Allow subsequent frames after closing; conditionally omitting the component
 prevents this lifecycle from completing. No overlay state is serialized for you.
 

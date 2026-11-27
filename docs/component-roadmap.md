@@ -28,9 +28,9 @@ Issues Ledger ticket before work starts.
    glyphs. List type-ahead stays a prefix search. Compose a filter-builder example with SearchInput and the MediaCard browser,
    with keyboard removal, empty states, explicit commit behavior and typed
    host values.
-3. **Small wins.** **Dialog presets** (confirm, alert and prompt with typed
-   results, Enter and Escape mapping and optional type-to-confirm for
-   destructive actions) built on Modal; **DescriptionList** for label and value
+3. **Small wins.** [Dialog presets](modals-drawers.md#dialog-presets) ship
+   with typed results and an optional exact-text confirmation.
+   **DescriptionList** for label and value
    rows with alignment, wrapping and copy; **Activity**, the port of the web
    activity panel (accent-edged surface, colored square markers, title and
    time) with a vertical connector variant; **ThemePicker** combining accent

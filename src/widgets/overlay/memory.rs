@@ -1,5 +1,5 @@
 use super::OverlayOptions;
-use egui::{Context, Id, LayerId};
+use egui::{Context, Id, Key, LayerId};
 #[derive(Clone, Default)]
 pub(in crate::widgets) struct Memory {
     was_open: bool,
@@ -70,6 +70,11 @@ impl Memory {
         // egui's modal layer is from the preceding pass. Wait until it is gone.
         if ctx.memory(|m| m.top_modal_layer()) == Some(layer) {
             ctx.request_repaint();
+            return;
+        }
+        // A held activation key keeps repeating, and a repeat would activate
+        // the control that receives focus. The release brings the next pass.
+        if ctx.input(|i| i.key_down(Key::Enter) || i.key_down(Key::Space)) {
             return;
         }
         let focused = ctx.memory(|m| m.focused());
