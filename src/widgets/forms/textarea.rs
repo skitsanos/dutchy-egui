@@ -155,6 +155,11 @@ fn viewport(ui: &mut Ui, mut input: Input<'_>, width: f32, height: f32) -> (Resp
     let (mut response, count) = area.show(&mut child, |ui| input.render(ui)).inner;
     response.rect = slot;
     response.interact_rect = slot.intersect(ui.clip_rect());
+    // Reveal the frame in the enclosing scroll area after the editor has
+    // handled caret scrolling inside its own viewport.
+    if response.gained_focus() {
+        response.scroll_to_me_animation(None, egui::style::ScrollAnimation::none());
+    }
     style::finish(ui, &response);
     (response, count)
 }

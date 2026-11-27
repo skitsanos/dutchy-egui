@@ -139,6 +139,9 @@ impl<'a, T: Clone + PartialEq> OptionTileGroup<'a, T> {
                 let response = child.interact(rect, id, sense);
                 if response.has_focus() {
                     navigation::lock_arrows(ui, id, Axis::Both);
+                    if response.gained_focus() {
+                        response.scroll_to_me_animation(None, egui::style::ScrollAnimation::none());
+                    }
                 }
                 (tile, response)
             })
