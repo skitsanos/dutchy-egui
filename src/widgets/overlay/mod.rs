@@ -1,6 +1,7 @@
 mod content;
 pub(super) mod memory;
 mod render;
+mod split;
 mod types;
 use crate::tokens::overlay::{DrawerWidth, ModalWidth};
 use egui::{Context, IdSalt, Ui};
@@ -57,6 +58,16 @@ impl<'a> Modal<'a> {
     ) -> Option<OverlayResponse<(R, F)>> {
         render::show(self.config, ctx, body, Some(footer))
             .map(|r| r.map(|(body, footer)| (body, footer.unwrap())))
+    }
+    /// Show a preview beside the body. At narrow widths the preview comes first
+    /// in the shared scroll area. Use `ModalWidth::Large` for a wide dialog.
+    pub fn show_split<P, R>(
+        self,
+        ctx: &Context,
+        preview: impl FnOnce(&mut Ui) -> P,
+        body: impl FnOnce(&mut Ui) -> R,
+    ) -> Option<OverlayResponse<(P, R)>> {
+        self.show(ctx, |ui| split::show(ui, preview, body))
     }
 }
 /// Full-height blocking side panel. This is an overlay, not a docked SidePanel.

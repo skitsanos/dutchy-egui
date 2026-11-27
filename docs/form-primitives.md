@@ -55,6 +55,30 @@ fn show(ui: &mut egui::Ui, s: &mut Settings) {
 }
 ```
 
+## Option tiles
+
+Use `OptionTileGroup` for one choice among visible previews. Each tile can
+show a built-in icon or a proportional outline. The group wraps at available
+width and keeps selection in the host's `Option<T>`.
+
+```rust
+use dutchy_egui::{OptionTile, OptionTileGroup};
+
+fn format(ui: &mut egui::Ui, selected: &mut Option<&str>) {
+    let tiles = [
+        OptionTile::new("square", "Square").aspect_ratio(1, 1),
+        OptionTile::new("wide", "Wide").aspect_ratio(16, 9),
+    ];
+    ui.add(OptionTileGroup::new("format", selected, &tiles).accessible_name("Canvas format"));
+}
+```
+
+Tab enters at the selected enabled tile or the first enabled option.
+Arrows select in reading order. Home and End select the first and last
+enabled options. Use unique values and give duplicate labels unique ID salts.
+A disabled tile or group keeps the selected fill, dimmed, so the current
+choice stays readable.
+
 ## Decisions
 
 - **Switch** is a 36 × 20 track with a 12-point square thumb. Off: background

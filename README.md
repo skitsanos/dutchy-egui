@@ -91,12 +91,13 @@ DutchyMail sketches a three-pane mail client: `cargo run --example dutchy_mail -
 
 - **Actions:** Button, IconButton, ToggleButton, Toolbar, Kbd.
 - **Forms:** Field with validation, Input, Textarea, Checkbox, RadioGroup,
-  Switch, Segmented, Select, SearchableSelect, Combobox, SearchInput, Slider,
-  RangeSlider, NumberInput, DatePicker, TimePicker, ColorPicker.
+  Switch, Segmented, OptionTileGroup, Select, SearchableSelect, Combobox,
+  SearchInput, Slider, RangeSlider, NumberInput, DatePicker, TimePicker,
+  ColorPicker.
 - **Surfaces and feedback:** Card, Alert, Badge, Stat and StatsGrid,
   EmptyState, Progress, Skeleton, Spinner, Toasts, Tooltip.
-- **Navigation and disclosure:** Accordion, Tabs, Menu, MenuBar, Dropdown,
-  CommandPalette, Breadcrumbs, Pagination, Stepper.
+- **Navigation and disclosure:** Accordion, Tabs, Sidebar, Menu, MenuBar,
+  Dropdown, CommandPalette, Breadcrumbs, Pagination, Stepper.
 - **Overlays:** Modal and Drawer with native modality and focus return.
 - **Data and media:** DataTable, Image, Gallery, Lightbox, MediaCard,
   FileUpload with drag and drop, and the Scribble drawing canvas with SVG and

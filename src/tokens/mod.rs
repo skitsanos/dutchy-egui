@@ -116,6 +116,12 @@ pub mod control {
     pub const TEXTAREA_MIN_HEIGHT: f32 = 120.0;
     /// Default number of multiline rows.
     pub const TEXTAREA_ROWS: usize = 4;
+    /// Size of the text area resize target in logical points.
+    pub const TEXTAREA_RESIZE_GRIP: f32 = super::space::XXL;
+    /// Minimum desired width of a visual option tile.
+    pub const OPTION_TILE_WIDTH: f32 = super::space::HERO_LARGE;
+    /// Height reserved for a tile's preview and label.
+    pub const OPTION_TILE_HEIGHT: f32 = super::space::PAGE;
     /// Maximum select popup height.
     pub const SELECT_POPUP_HEIGHT: f32 = 240.0;
     /// Switch track width; the track is one indicator tall.

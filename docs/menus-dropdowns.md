@@ -99,14 +99,17 @@ suggestion, Home/End reach its ends, and pointer movement over a row picks it
 too. Enter accepts the picked suggestion: the text becomes that suggestion and
 the caret moves to its end. Enter with nothing picked commits the text as
 typed, and editing the text drops the pick. A click on a suggestion accepts
-it. Escape and Tab close the list and keep the text; leaving the field is not
-a commit. The list hides when nothing matches, because unknown text is valid
-here, and a blank text lists every suggestion in host order.
+it. Reordering suggestions preserves the picked text, and removing that
+suggestion clears the pick. Escape, Tab and focus transfer close the list
+and keep the draft. A covering modal dismisses suggestions and blocks edits
+to the background field. The list hides when nothing matches, and a blank
+text lists every suggestion in host order.
 
 `ComboboxResponse.committed` is true for Enter and for an accepted suggestion,
-and `suggestion` holds the index of the accepted one. `response.changed()`
-covers typing and acceptance. The open state lives in egui memory; the host
-owns only the text. The editor keeps keyboard focus and exposes the same
+and `suggestion` holds the accepted suggestion's index in the current slice.
+`response.changed()` covers typing and acceptance. The open state lives in
+egui memory, and the host owns the text. The editor keeps keyboard focus
+during suggestion navigation and exposes the same
 editable-combobox semantics as SearchableSelect. A held Enter and an IME
 confirmation do not commit.
 

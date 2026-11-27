@@ -12,12 +12,16 @@ pub(super) fn frame(ui: &Ui, size: ControlSize) -> Frame {
     } else {
         theme.palette.muted
     };
-    let vertical =
-        ((size.height() - size.text_size().points() * 1.5) / 2.0 - border::STANDARD).max(0.0);
-    Frame::NONE
+    padding(size)
         .fill(fill)
         .stroke(Stroke::new(border::STANDARD, inherited_border(ui)))
-        .inner_margin(Margin::symmetric(space::MD as i8, vertical.round() as i8))
+}
+
+/// The editor's text inset alone, for a composite that paints the frame itself.
+pub(super) fn padding(size: ControlSize) -> Frame {
+    let vertical =
+        ((size.height() - size.text_size().points() * 1.5) / 2.0 - border::STANDARD).max(0.0);
+    Frame::NONE.inner_margin(Margin::symmetric(space::MD as i8, vertical.round() as i8))
 }
 
 pub(super) fn inherited_border(ui: &Ui) -> Color32 {

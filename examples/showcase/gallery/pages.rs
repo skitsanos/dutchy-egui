@@ -19,6 +19,7 @@ pub enum Page {
     Skeletons,
     Stats,
     EmptyStates,
+    ExportWorkspace,
     Tooltips,
     TreeView,
     SplitPanes,
@@ -59,7 +60,7 @@ impl Page {
     pub(crate) const FOUNDATION: [Self; 3] = [Self::Overview, Self::Typography, Self::Tokens];
 
     /// Component pages follow, sorted by display name.
-    pub(crate) const COMPONENTS: [Self; 46 + cfg!(feature = "markdown") as usize] = [
+    pub(crate) const COMPONENTS: [Self; 47 + cfg!(feature = "markdown") as usize] = [
         Self::Accordions,
         Self::Alerts,
         Self::Avatars,
@@ -73,6 +74,7 @@ impl Page {
         Self::Drawers,
         Self::Dropdowns,
         Self::EmptyStates,
+        Self::ExportWorkspace,
         Self::FileUploads,
         Self::FilterChipGroup,
         Self::Controls,
@@ -135,6 +137,7 @@ impl Page {
             Self::Skeletons => "Skeletons",
             Self::Stats => "Stats",
             Self::EmptyStates => "Empty states",
+            Self::ExportWorkspace => "Export workspace",
             Self::Tooltips => "Tooltips",
             Self::TreeView => "Tree view",
             Self::SplitPanes => "Split panes",

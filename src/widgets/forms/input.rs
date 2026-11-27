@@ -19,6 +19,8 @@ pub struct Input<'a> {
     pub(super) multiline: bool,
     pub(super) rows: usize,
     framed: bool,
+    /// A scrolling composite paints the border and focus around its viewport.
+    bordered: bool,
     height_override: Option<f32>,
     return_key: bool,
 }
@@ -40,6 +42,7 @@ impl<'a> Input<'a> {
             multiline: false,
             rows: 1,
             framed: true,
+            bordered: true,
             height_override: None,
             return_key: true,
         }
@@ -98,12 +101,38 @@ impl<'a> Input<'a> {
         self
     }
 
-    pub(super) fn render(self, ui: &mut Ui) -> (Response, usize) {
-        let id = ui.make_persistent_id(self.id);
-        let width = self
-            .width
+    pub(super) fn preferred_width(&self, ui: &Ui) -> f32 {
+        self.width
             .unwrap_or(ui.available_width())
-            .min(ui.available_width());
+            .min(ui.available_width())
+    }
+
+    pub(super) fn resize_name(&self) -> String {
+        self.name.as_deref().map_or_else(
+            || "Resize text area".into(),
+            |name| format!("Resize {name}"),
+        )
+    }
+
+    pub(super) fn is_enabled(&self) -> bool {
+        self.enabled
+    }
+
+    pub(super) fn editor_id(&self, ui: &Ui) -> egui::Id {
+        ui.make_persistent_id(self.id)
+    }
+
+    /// Fill a scroll viewport of `height` whose owner paints the border, fill
+    /// and focus. The text keeps its inset, and rows no longer set the height.
+    pub(super) fn fit_viewport(&mut self, height: f32) {
+        self.height_override = Some(height);
+        self.rows = 1;
+        self.bordered = false;
+    }
+
+    pub(super) fn render(self, ui: &mut Ui) -> (Response, usize) {
+        let id = self.editor_id(ui);
+        let width = self.preferred_width(ui);
         let height = self.height_override.unwrap_or(if self.multiline {
             control::TEXTAREA_MIN_HEIGHT
         } else {
@@ -122,10 +151,10 @@ impl<'a> Input<'a> {
                     if !self.enabled {
                         ui.disable();
                     }
-                    let frame = if self.framed {
-                        style::frame(ui, self.size)
-                    } else {
-                        egui::Frame::NONE
+                    let frame = match (self.framed, self.bordered) {
+                        (true, true) => style::frame(ui, self.size),
+                        (true, false) => style::padding(self.size),
+                        (false, _) => egui::Frame::NONE,
                     };
                     // A focused editor can receive queued input in the frame it is disabled.
                     let editable = ui.is_enabled() && !self.read_only;
@@ -181,7 +210,7 @@ impl<'a> Input<'a> {
                             node.set_read_only();
                         }
                     });
-                    if self.framed {
+                    if self.framed && self.bordered {
                         style::finish(ui, &response);
                     }
                     response

@@ -62,6 +62,15 @@ topmost modal; an overlay opened beneath another modal waits without
 repainting until that modal closes.
 A drawer is a blocking overlay; use native egui panels for docked layouts.
 
+## Preview and form
+
+`Modal::show_split(ctx, preview, body)` returns both closure results as
+`OverlayResponse<(P, R)>`. With at least 416 points of usable body width,
+it shows a preview on the left and details on the right. At smaller widths
+it stacks the preview above the details. Use `ModalWidth::Large` to give each
+pane room on desktop. The panes share a vertical scroll area, preserve their
+widget IDs across reflow and keep preview controls first in Tab order.
+
 ## Dismissal and focus
 
 `OverlayOptions` exposes independent `dismiss_on_escape`, `dismiss_on_backdrop`,

@@ -43,6 +43,7 @@ pub use widgets::forms::{
     PathInputResponse, RadioGroup, RangeSlider, SearchInput, Segmented, Select, SelectOption,
     Slider, Switch, TagInput, TagInputRequest, TagInputResponse, TagItem, Textarea, TimePicker,
 };
+pub use widgets::forms::{OptionTile, OptionTileGroup};
 pub use widgets::{
     Accordion, AccordionItem, AccordionResponse, AccordionState, AccordionVariant, Alert,
     AlertResponse, AlertVariant, Badge, BadgeVariant, BreadcrumbIconPainter, BreadcrumbItem,
@@ -109,4 +110,5 @@ pub use widgets::{
 pub use widgets::{TreeNode, TreeRow, TreeState, TreeView, TreeViewResponse};
 
 pub use widgets::{Avatar, AvatarVariant, Presence};
+pub use widgets::{Sidebar, SidebarItem, SidebarResponse};
 pub use widgets::{StatusAlign, StatusBar, StatusBarResponse, StatusItem, StatusTone};

@@ -34,10 +34,12 @@ come next, and each component guide states its limits.
 | Menu | Web | Keyed actions, groups, separators, hints/icons and disabled/destructive states. Controlled checks, nested submenus, viewport placement and one-level keyboard dismissal. Radio/mixed checks remain outside scope. |
 | Text | Web | Three roles; four actual weights; 12 sizes; tracking, leading, color, Unicode uppercase, italics, wrapping and bold highlight ranges |
 | Scribble | Web | Pointer/dot and keyboard drawing, host-owned bounded strokes/history, undoable clear, fixed paper, captured brushes, read-only/disabled, immutable snapshots, SVG/CPU raster/optional PNG, opt-in pointer smoothing and native demo Save As. No pressure/tilt, multitouch, eraser, tapered ends, history persistence or shape editor. |
-| Textarea | Web (partial) | Multiline, row sizing, Unicode count/limit, read-only/disabled and field feedback. Interactive resize remains planned. |
+| Textarea | Web | Multiline, row sizing, Unicode count/limit, read-only/disabled, field feedback and an optional adjustable scroll viewport with host-owned height. |
 | Switch | Port addition | 36 × 20 track with a sliding square thumb, Switch role, Space/Enter activation, disabled state, reduced motion |
 | Kbd | Port addition | Mono uppercase key chip on the muted surface; a label, composed per key |
 | Segmented | Port addition | Typed exclusive segments at a shared height, foreground selection, RadioGroup/RadioButton semantics, one tab stop, Left/Right/Home/End roving that selects, disabled segments, full width |
+| [OptionTileGroup](form-primitives.md#option-tiles) | Port addition | Responsive radio tiles with icons or aspect-ratio previews, exclusive typed selection, one Tab stop and arrows in reading order. |
+| [Sidebar](sidebar.md) | Port addition | Keyed destinations, icons and counts, a compact mode, current-page semantics, keyboard navigation and typed routing requests. |
 | Slider | Port addition | egui slider interaction and Slider semantics under a 4-point rail, primary trailing fill, 20-point square handle, step snapping, host-formatted value label, disabled state. No vertical or logarithmic slider yet. |
 | RangeSlider | Port addition | egui range-slider interaction on the Slider rail: low and high handles that meet but never cross, minimum separation, step snapping, one Slider node and tab stop per handle, host-named handles, host-formatted label for both values, disabled state. Horizontal and linear only. |
 | NumberInput | Port addition | Editor with square decrease/increase buttons, Up/Down stepping, bounds, decimals, read-only, SpinButton value/min/max/step; unparsable text reverts on blur |

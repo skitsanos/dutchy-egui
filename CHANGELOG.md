@@ -5,6 +5,9 @@
 - Add Combobox: a free-text field with fuzzy-ranked suggestions. Enter
   commits the text as typed unless the user moved to a suggestion, and the
   list hides when nothing matches (DS-129).
+- Add OptionTileGroup and Sidebar, plus an optional split layout for Modal
+  and a resize grip for Textarea. Try them on Showcase's Export workspace
+  page (DS-130).
 
 ## 1.11.0 — 2026-11-12
 

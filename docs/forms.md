@@ -39,8 +39,8 @@ rule and explicitly validate every required field at submission.
   width, and character limit. Password clipboard/accessibility behavior uses egui.
   The text row is vertically centered in the frame.
 - [PathInput](#path-input): editable path with a separately focusable Browse button.
-- Textarea: native multiline editing, rows, 120-point minimum height, count/limit,
-  and read-only/disabled states. Interactive resize handles remain planned.
+- [Textarea](#resizable-textarea): native multiline editing, row sizing,
+  count/limit, read-only/disabled states, and an optional resize grip.
 - Checkbox: square indicator, wrapped clickable label, keyboard activation.
 - RadioGroup: typed exclusive values, square indicators, one Tab stop, arrows
   wrapping across enabled choices, Home/End, disabled options.
@@ -74,6 +74,32 @@ let mut selected: Option<&str> = None;
 // In a UI closure:
 // ui.add(Select::new("role", &mut selected, &choices));
 ```
+
+## Resizable textarea
+
+Pass a host-owned height in logical points and inclusive limits to
+`.resizable(...)`. With sizing enabled, the editor's viewport scrolls when
+the text needs more room. The normal editor response still reports text
+edits and focus. The resize grip changes the height without editing text.
+
+```rust
+use dutchy_egui::Textarea;
+
+fn notes(ui: &mut egui::Ui, draft: &mut String, height: &mut f32) {
+    ui.add(
+        Textarea::new("notes", draft)
+            .accessible_name("Notes")
+            .resizable(height, 96.0..=320.0)
+            .show_count(true),
+    );
+}
+```
+
+Drag the grip vertically or Tab to it and use Up/Down in 8-point steps.
+Home and End set the limits. A disabled editor also disables its grip.
+Read-only editors can still be resized. The border and the focus outline
+stay around the viewport while the text scrolls inside it. The bound height
+replaces `rows`, which a resizable textarea ignores.
 
 ## Path input
 

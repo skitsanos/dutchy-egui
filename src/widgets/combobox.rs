@@ -3,11 +3,12 @@ use crate::{
     commands::dispatch::ime_active,
     tokens::{border, menu as geometry},
     widgets::search::{
-        Cursor, Results, SearchKeys, Selection, any_match, input_metadata, options_popup,
+        Cursor, Results, ResultsResponse, SearchKeys, Selection, any_match, input_metadata,
+        options_popup,
     },
 };
 use egui::text::{CCursor, CCursorRange};
-use egui::{Event, Id, IdSalt, Key, Modifiers, Response, TextEdit, Ui, UiBuilder};
+use egui::{Event, Id, IdSalt, InnerResponse, Key, Modifiers, Response, TextEdit, Ui, UiBuilder};
 use std::{borrow::Cow, collections::HashSet};
 
 /// Native input, popup geometry and explicit commit feedback.
@@ -65,7 +66,7 @@ impl<'a, S: AsRef<str>> Combobox<'a, S> {
     }
     /// Typing ranks the suggestions without picking one. Up/Down/Home/End move
     /// to a suggestion and Enter accepts it; Enter with none picked commits the
-    /// text as typed. Escape and Tab close the suggestions and keep the text.
+    /// text as typed. Escape, Tab and leaving the editor dismiss suggestions.
     pub fn show(self, ui: &mut Ui) -> ComboboxResponse {
         let root = ui.make_persistent_id(("dutchy-combobox", self.id));
         ui.scope_builder(UiBuilder::new().scope_id(root), |ui| {
@@ -78,45 +79,29 @@ impl<'a, S: AsRef<str>> Combobox<'a, S> {
     }
 
     fn render(self, ui: &mut Ui, root: Id) -> ComboboxResponse {
-        let items = self.items();
         let mut cursor = Cursor::load(ui.ctx(), root);
         cursor.manual = true;
-        let mut open = cursor.was_open;
         let input_id = ui.make_persistent_id(IdSalt::new("text"));
-        let (keys, enter) = entry_keys(ui, input_id, open);
+        let interactive = ui.is_enabled() && ui.memory(|mem| mem.allows_interaction(ui.layer_id()));
+        // Read focus before TextEdit surrenders it on a click in its own popup.
+        let focused = ui.memory(|mem| mem.has_focus(input_id));
+        let mut open = interactive && focused && cursor.was_open;
+        let (keys, enter) = if interactive && focused {
+            entry_keys(ui, input_id, open)
+        } else {
+            (SearchKeys::default(), false)
+        };
         let mut response = ui.add(
             Input::new("text", self.text)
                 .accessible_name(self.name.as_ref())
                 .placeholder(self.placeholder.as_ref())
+                .enabled(interactive)
                 .without_return_key(),
         );
-        if response.clicked() || response.changed() || keys.opens() {
-            open = true;
-        }
-        // Free text is valid, so an empty list hides instead of reporting no matches.
-        let closes = !ui.is_enabled() || keys.escape || keys.tab;
-        if closes || !any_match(&items, self.text) {
-            open = false;
-        }
-        let exact = items
-            .iter()
-            .find(|item| item.label == self.text.as_str())
-            .map(|item| item.id);
-        let shown = options_popup(
-            &response,
-            root,
-            &mut open,
-            Results {
-                items: &items,
-                query: self.text,
-                name: &format!("{} suggestions", self.name),
-                selection: Selection::Single(exact),
-                height: geometry::RESULTS_HEIGHT
-                    .min((ui.ctx().content_rect().height() - border::STANDARD * 2.0).max(0.0)),
-            },
-            &mut cursor,
-            &keys,
-        );
+        let wants_popup = response.clicked() || response.changed() || keys.opens();
+        open |= interactive && wants_popup && response.has_focus();
+        open &= !keys.escape && !keys.tab;
+        let shown = self.show_suggestions(&response, root, &mut open, &mut cursor, &keys);
         let (popup, list, active, suggestion) = match shown {
             Some(shown) => (
                 Some(shown.response),
@@ -151,6 +136,45 @@ impl<'a, S: AsRef<str>> Combobox<'a, S> {
         }
     }
 
+    fn show_suggestions(
+        &self,
+        response: &Response,
+        root: Id,
+        open: &mut bool,
+        cursor: &mut Cursor,
+        keys: &SearchKeys,
+    ) -> Option<InnerResponse<ResultsResponse<usize>>> {
+        if !*open {
+            return None;
+        }
+        let items = self.items();
+        // Free text is valid, so hide the popup when nothing matches.
+        if !any_match(&items, self.text) {
+            *open = false;
+            return None;
+        }
+        let exact = items
+            .iter()
+            .find(|item| item.label == self.text.as_str())
+            .map(|item| item.id);
+        let viewport_height = response.ctx.content_rect().height();
+        options_popup(
+            response,
+            root,
+            open,
+            Results {
+                items: &items,
+                query: self.text,
+                name: &format!("{} suggestions", self.name),
+                selection: Selection::Single(exact),
+                height: geometry::RESULTS_HEIGHT
+                    .min((viewport_height - border::STANDARD * 2.0).max(0.0)),
+            },
+            cursor,
+            keys,
+        )
+    }
+
     /// One result row per distinct suggestion, valued by its index.
     fn items(&self) -> Vec<MenuItem<'a, usize>> {
         let mut seen = HashSet::new();
@@ -158,7 +182,7 @@ impl<'a, S: AsRef<str>> Combobox<'a, S> {
         for (index, suggestion) in self.suggestions.iter().enumerate() {
             let label: &'a str = suggestion.as_ref();
             if seen.insert(label) {
-                items.push(MenuItem::new(index, label));
+                items.push(MenuItem::new(index, label).id_salt(label));
             }
         }
         items
@@ -168,24 +192,20 @@ impl<'a, S: AsRef<str>> Combobox<'a, S> {
 /// Search keys plus a fresh, unmodified Enter. The editor has no return key of
 /// its own, and a held Enter or an IME confirmation must not commit.
 fn entry_keys(ui: &Ui, input: Id, open: bool) -> (SearchKeys, bool) {
-    if !ui.is_enabled() || ime_active(ui.ctx()) {
+    if ime_active(ui.ctx()) {
         return (SearchKeys::default(), false);
     }
-    let focused = ui.memory(|memory| memory.has_focus(input));
-    let enter = focused
-        && ui.input(|input| {
-            input.events.iter().any(|event| {
-                matches!(event,
-                    Event::Key { key: Key::Enter, pressed: true, repeat: false, modifiers, .. }
-                    if modifiers.is_none()
-                )
-            })
-        });
+    let enter = ui.input(|input| {
+        input.events.iter().any(|event| {
+            matches!(event,
+                Event::Key { key: Key::Enter, pressed: true, repeat: false, modifiers, .. }
+                if modifiers.is_none()
+            )
+        })
+    });
     let mut keys = SearchKeys::take(ui, input, open);
     keys.activate &= enter;
-    if focused {
-        ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter));
-    }
+    ui.input_mut(|input| input.consume_key(Modifiers::NONE, Key::Enter));
     (keys, enter)
 }
 

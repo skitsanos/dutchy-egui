@@ -34,10 +34,12 @@ Issues Ledger ticket before work starts.
    rows with alignment, wrapping and copy; **Activity**, the port of the web
    activity panel (accent-edged surface, colored square markers, title and
    time) with a vertical connector variant; **ThemePicker** combining accent
-   swatches, mode and reduced motion in one settings control; and an icon-rail
-   **Sidebar** mode if an application needs one. List and TreeView already
-   compose a navigation sidebar, as the Showcase pages and DutchyMail folders
-   show.
+   swatches, mode and reduced motion in one settings control.
+   [Sidebar](sidebar.md) ships with labels, counts and a compact icon rail.
+   The Showcase export workspace pairs it with
+   [OptionTileGroup](form-primitives.md#option-tiles), a
+   [split modal](modals-drawers.md#preview-and-form) and a
+   [resizable textarea](forms.md#resizable-textarea).
 4. **Dashboards.** A repository-owned charts family: sparkline, bar, donut,
    gauge and calendar heatmap with flat fills, square markers, token colors,
    hover tooltips, host-formatted labels and an accessible text summary. No
@@ -84,7 +86,7 @@ equivalents are MenuBar, Toolbar, TitleBar and Sidebar, so they are not ported.
   cell editing and a column chooser menu (checked commands from a host
   CommandRegistry) are the most valuable desktop upgrades; pinning and multicolumn sorting follow concrete application needs.
 - DatePicker: ranges and locale-aware display; TimePicker: optional 12-hour entry.
-- Tabs: drag reordering and an overflow menu; Textarea: interactive resizing.
+- Tabs: drag reordering and an overflow menu.
 - Toasts: exit transitions, and the history service noted above.
 - General popovers and richer image zoom/pan can reuse existing overlay/media
   foundations. They are distinct from navigation/routing and file transport,

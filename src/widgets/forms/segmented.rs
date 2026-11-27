@@ -3,11 +3,12 @@ use crate::{
     ControlSize, Text, TextColor, Theme, Weight,
     interaction::{focus_is_visible, paint_focus_inside},
     tokens::{border, control},
+    widgets::navigation::{self, Axis},
 };
 use egui::accesskit::Role;
 use egui::{
-    Id, IdSalt, Key, Modifiers, Rect, Response, Sense, Stroke, StrokeKind, Ui, UiBuilder, Widget,
-    WidgetInfo, pos2, vec2,
+    Id, IdSalt, Rect, Response, Sense, Stroke, StrokeKind, Ui, UiBuilder, Widget, WidgetInfo, pos2,
+    vec2,
 };
 use std::borrow::Cow;
 
@@ -159,43 +160,22 @@ impl<'a, T: Clone + PartialEq> Segmented<'a, T> {
     }
 
     fn navigate(&mut self, ui: &mut Ui, id: Id) -> bool {
-        if !ui.is_enabled() {
-            return false;
-        }
-        let enabled: Vec<_> = self
+        let ids: Vec<_> = self
             .options
             .iter()
             .filter(|option| option.enabled)
+            .map(|option| id.with(option.id))
             .collect();
-        let focused = ui.memory(|memory| memory.focused());
-        let Some(current) = enabled
+        let Some(next) = navigation::navigate(ui, &ids, Axis::Horizontal) else {
+            return false;
+        };
+        let Some(option) = self
+            .options
             .iter()
-            .position(|option| focused == Some(id.with(option.id)))
+            .find(|option| id.with(option.id) == next)
         else {
             return false;
         };
-        let direction = ui.input_mut(|input| {
-            if input.consume_key(Modifiers::NONE, Key::ArrowRight) {
-                Some(1)
-            } else if input.consume_key(Modifiers::NONE, Key::ArrowLeft) {
-                Some(-1)
-            } else if input.consume_key(Modifiers::NONE, Key::Home) {
-                Some(-(current as isize))
-            } else if input.consume_key(Modifiers::NONE, Key::End) {
-                Some(enabled.len() as isize - 1 - current as isize)
-            } else {
-                None
-            }
-        });
-        let Some(direction) = direction else {
-            return false;
-        };
-        let next = (current as isize + direction).rem_euclid(enabled.len() as isize) as usize;
-        let option = enabled[next];
-        ui.memory_mut(|memory| {
-            memory.move_focus(egui::FocusDirection::None);
-            memory.request_focus(id.with(option.id));
-        });
         let changed = self.value.as_ref() != Some(&option.value);
         *self.value = Some(option.value.clone());
         changed

@@ -5,6 +5,7 @@ mod colors;
 mod command_surfaces;
 mod components;
 mod disclosures;
+mod export_studio;
 mod filter_chips;
 mod forms;
 mod help;
@@ -81,6 +82,7 @@ pub struct Showcase {
     pub status: status::StatusState,
     pub people: people::PeopleState,
     pub insights: InsightsState,
+    pub export: export_studio::ExportStudio,
     pub help: help::HelpState,
     pub layout: layout::LayoutState,
     pub disclosures: disclosures::DisclosureState,
@@ -129,6 +131,7 @@ impl Default for Showcase {
             status: status::StatusState::default(),
             people: people::PeopleState::default(),
             insights: InsightsState::default(),
+            export: export_studio::ExportStudio::default(),
             help: help::HelpState::default(),
             layout: layout::LayoutState::default(),
             disclosures: disclosures::DisclosureState::default(),
@@ -199,6 +202,7 @@ impl Showcase {
                             Page::Skeletons => loading::skeletons(ui, &mut self.loading),
                             Page::Stats => insights::stats(ui, &mut self.insights),
                             Page::EmptyStates => insights::empty_states(ui, &mut self.insights),
+                            Page::ExportWorkspace => self.export.show(ui),
                             Page::Tooltips => help::show(ui, &mut self.help),
                             Page::TreeView => trees::show(ui, &mut self.trees),
                             Page::SplitPanes => splits::show(ui, &mut self.splits),
