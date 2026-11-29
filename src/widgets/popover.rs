@@ -1,11 +1,14 @@
+mod layers;
+
 use crate::{
     ColumnWidth, Theme,
     interaction::activated,
     tokens::{border, menu, space},
 };
 use egui::{
-    Align, Frame, IdSalt, InnerResponse, Key, Layout, Margin, Modifiers, Popup, PopupCloseBehavior,
-    Rect, RectAlign, Response, ScrollArea, Stroke, Ui, UiBuilder, accesskit::HasPopup,
+    Align, Frame, IdSalt, InnerResponse, Key, LayerId, Layout, Margin, Modifiers, Popup,
+    PopupCloseBehavior, Rect, RectAlign, Response, ScrollArea, Stroke, Ui, UiBuilder,
+    accesskit::HasPopup,
 };
 use std::borrow::Cow;
 
@@ -53,6 +56,8 @@ struct Memory {
     opened_frame: u64,
     toggled_frame: Option<u64>,
     restore_pending: bool,
+    /// Child popups that were given Escape in the previous pass.
+    given_escape: Vec<LayerId>,
 }
 
 impl<'a> Popover<'a> {
@@ -111,16 +116,27 @@ impl<'a> Popover<'a> {
             && ui.memory(|m| m.allows_interaction(trigger.layer_id));
         let mut dismissed = self.toggle(&trigger, &mut memory, frame, usable);
         let id = root.with("surface");
-        // Read before the content runs: a list closes itself on Escape.
-        let inner_open = Popup::is_any_open(ui.ctx());
+        let given_escape = std::mem::take(&mut memory.given_escape);
+        let mut children = layers::Children::default();
         let popup = (*self.open)
-            .then(|| self.surface(&trigger, id, content))
+            .then(|| {
+                self.surface(&trigger, id, |ui| {
+                    layers::show_content(ui, &mut children, !given_escape.is_empty(), content)
+                })
+            })
             .flatten();
         if let Some(shown) = &popup {
             set_bounds(id, &shown.response);
             let settled = memory.opened_frame != frame;
-            dismissed = dismissal(&trigger, &shown.response, settled, inner_open);
+            // A child that stays open after Escape does not hold the key.
+            let unanswered = children.kept_open(&given_escape);
+            dismissed = dismissal(&trigger, &shown.response, settled, &children.layers)
+                .or(unanswered.then_some(PopoverDismissal::Escape));
             *self.open = dismissed.is_none();
+            if children.given_escape && *self.open {
+                memory.given_escape = children.layers;
+                ui.ctx().request_repaint();
+            }
         }
         memory.restore_pending |= !*self.open && (memory.was_open || dismissed.is_some());
         memory.was_open = *self.open;
@@ -260,15 +276,10 @@ fn dismissal(
     trigger: &Response,
     popup: &Response,
     settled: bool,
-    inner_open: bool,
+    child_layers: &[LayerId],
 ) -> Option<PopoverDismissal> {
     let ctx = &trigger.ctx;
     if popup.should_close() {
-        // egui flags the surface on every Escape. A list opened from the
-        // content takes that key first, as it does in Modal.
-        if inner_open && ctx.input(|i| i.key_pressed(Key::Escape)) {
-            return None;
-        }
         return Some(
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
                 PopoverDismissal::Escape
@@ -280,19 +291,13 @@ fn dismissal(
     let outside = settled
         && ctx.input(|i| i.pointer.any_click())
         && ctx.pointer_interact_pos().is_some_and(|pos| {
-            !screen_rect(trigger, trigger.interact_rect).contains(pos)
-                && !screen_rect(popup, popup.rect).contains(pos)
-                && !on_inner_surface(trigger, popup, pos)
+            !ctx.rect_contains_pointer(trigger.layer_id, trigger.interact_rect)
+                && !ctx.rect_contains_pointer(popup.layer_id, popup.rect)
+                && !ctx
+                    .layer_id_at(pos)
+                    .is_some_and(|layer| child_layers.contains(&layer))
         });
     outside.then_some(PopoverDismissal::Outside)
-}
-
-/// A list or menu opened from the content can extend past the surface.
-/// A click on it belongs to the content, so it does not dismiss the popover.
-fn on_inner_surface(trigger: &Response, popup: &Response, pos: egui::Pos2) -> bool {
-    trigger.ctx.layer_id_at(pos).is_some_and(|layer| {
-        layer != trigger.layer_id && layer != popup.layer_id && layer.order >= popup.layer_id.order
-    })
 }
 
 fn restore_focus(trigger: &Response, surface: egui::Id, usable: bool) -> bool {

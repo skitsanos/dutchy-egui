@@ -2,10 +2,10 @@
 
 ## Unreleased
 
-- Fix Popover closing when a list opened from its content is used: a click
-  on a Select, Combobox, date picker or menu list that extends past the
-  surface no longer dismisses the panel, and Escape closes an open Select
-  list first (DS-137).
+- Keep Popover open when a list or menu from its content is clicked.
+  Clicks on unrelated floating panels dismiss Popover, and Escape closes
+  child popups first, including popups with host-owned open state. A child
+  popup that stays open after Escape does not hold the key (DS-137).
 
 ## 1.14.0 — 2026-11-27
 

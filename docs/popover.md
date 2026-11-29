@@ -33,8 +33,13 @@ dismissal source. A disabled or clipped trigger closes the panel. The Media
 cards page in Showcase demonstrates host-owned filter values.
 
 Selects, comboboxes, date pickers and menus work inside the panel. Their
-lists can extend past the surface; a click on one belongs to the content, and
-Escape closes an open list before it closes the panel.
+lists can extend past the surface and still receive clicks without closing
+the panel. This also applies to egui popups rendered by the panel's content
+with a host-owned open flag, such as `egui::Popup::open_bool`. Escape closes
+the child popup first. A child popup that is still open on the next frame
+did not answer the key, so the panel closes then; a child that consumes
+Escape for its own use keeps the panel open. Clicking an unrelated floating
+panel still dismisses the Popover.
 
 Use Modal for a blocking dialog. Popover works inside a Modal.
 
