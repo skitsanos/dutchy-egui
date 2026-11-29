@@ -43,6 +43,7 @@ pub(crate) mod search;
 mod searchable_select;
 mod sidebar;
 mod skeleton;
+mod sparkline;
 mod spinner;
 mod split_button;
 mod stats;
@@ -100,6 +101,7 @@ pub use search::SearchState;
 pub use searchable_select::{SearchableSelect, SearchableSelectResponse};
 pub use sidebar::{Sidebar, SidebarItem, SidebarResponse};
 pub use skeleton::{Skeleton, SkeletonGroup, SkeletonVariant};
+pub use sparkline::Sparkline;
 pub use spinner::{Spinner, SpinnerSize};
 pub use split_button::{SplitButton, SplitButtonResponse};
 pub use stats::{

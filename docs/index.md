@@ -10,7 +10,7 @@ Start with [setup, themes and fonts](getting-started.md) and the
 - [IconButton, ToggleButton and Toolbar](actions-toolbars.md)
 - [Markdown and CodeBlock](markdown.md)
 - [Cards and alerts](cards-alerts.md), [stats and empty states](stats-empty-states.md),
-  [progress and skeletons](progress-skeletons.md)
+  [Sparkline](sparkline.md), [progress and skeletons](progress-skeletons.md)
 - [Accordions and tabs](accordions-tabs.md), [menus and dropdowns](menus-dropdowns.md),
   [richer menus and command surfaces](richer-menus.md),
   [breadcrumbs and pagination](breadcrumbs-pagination.md), [stepper](stepper.md)

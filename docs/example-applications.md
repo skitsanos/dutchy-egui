@@ -143,7 +143,8 @@ and workbench milestones, so it follows them.
 ## DutchyDash
 
 An operations dashboard of fictional service metrics, demonstrating the
-dashboards milestone, so it follows the charts family.
+dashboards milestone. The Showcase **Sparklines** page previews it with
+[Sparkline](sparkline.md), Stats and a DataTable of service health.
 
 - **Scope.** Stats grid with trends; sparkline, bar, donut, gauge and calendar
   heatmap charts; a DataTable of services and incidents with sort and filter

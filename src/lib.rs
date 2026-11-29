@@ -54,9 +54,10 @@ pub use widgets::{
     MenuIconPainter, MenuItem, MenuItemVariant, MenuResponse, Modal, OverlayDismissal,
     OverlayOptions, OverlayResponse, Pagination, PaginationResponse, PaginationVariant, Progress,
     ProgressVariant, SearchState, SearchableSelect, SearchableSelectResponse, Skeleton,
-    SkeletonGroup, SkeletonVariant, Spinner, SpinnerSize, Stat, StatSize, StatVariant, StatsGrid,
-    StatsLayout, Step, Stepper, StepperResponse, StepperState, StepperVariant, Tab, Tabs,
-    TabsResponse, TabsVariant, Tooltip, TooltipPosition, Trend, TrendDirection, TrendSentiment,
+    SkeletonGroup, SkeletonVariant, Sparkline, Spinner, SpinnerSize, Stat, StatSize, StatVariant,
+    StatsGrid, StatsLayout, Step, Stepper, StepperResponse, StepperState, StepperVariant, Tab,
+    Tabs, TabsResponse, TabsVariant, Tooltip, TooltipPosition, Trend, TrendDirection,
+    TrendSentiment,
 };
 pub use widgets::{Activity, ActivityItem, ThemePicker, ThemePickerResponse, ThemePreferences};
 pub use widgets::{

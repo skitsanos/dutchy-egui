@@ -6,6 +6,7 @@ mod collection;
 mod colors;
 mod command_surfaces;
 mod components;
+pub(super) mod dashboard;
 mod description_list;
 mod dialog_presets;
 mod disclosures;
@@ -209,6 +210,7 @@ impl Showcase {
                             Page::Progress => loading::progress(ui, &mut self.loading),
                             Page::Skeletons => loading::skeletons(ui, &mut self.loading),
                             Page::Stats => insights::stats(ui, &mut self.insights),
+                            Page::Sparklines => dashboard::show(ui),
                             Page::EmptyStates => insights::empty_states(ui, &mut self.insights),
                             Page::ExportWorkspace => self.export.show(ui),
                             Page::Tooltips => help::show(ui, &mut self.help),

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Add Sparkline for a single host-owned series with an accessible summary.
+  The Showcase dashboard pairs it with Stats and DataTable (DS-139).
+
 ## 1.15.0 — 2026-11-29
 
 - Add opt-in accessible heading levels to `Text`, independent of typography

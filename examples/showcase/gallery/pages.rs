@@ -17,6 +17,7 @@ pub enum Page {
     Alerts,
     Progress,
     Skeletons,
+    Sparklines,
     Stats,
     EmptyStates,
     ExportWorkspace,
@@ -64,7 +65,7 @@ impl Page {
     pub(crate) const FOUNDATION: [Self; 3] = [Self::Overview, Self::Typography, Self::Tokens];
 
     /// Component pages follow, sorted by display name.
-    pub(crate) const COMPONENTS: [Self; 51 + cfg!(feature = "markdown") as usize] = [
+    pub(crate) const COMPONENTS: [Self; 52 + cfg!(feature = "markdown") as usize] = [
         Self::Accordions,
         Self::Activity,
         Self::Alerts,
@@ -106,6 +107,7 @@ impl Page {
         Self::Scribble,
         Self::SearchInput,
         Self::Skeletons,
+        Self::Sparklines,
         Self::SplitPanes,
         Self::Stats,
         Self::StatusBars,
@@ -143,6 +145,7 @@ impl Page {
             Self::Alerts => "Alerts",
             Self::Progress => "Progress",
             Self::Skeletons => "Skeletons",
+            Self::Sparklines => "Sparklines",
             Self::Stats => "Stats",
             Self::EmptyStates => "Empty states",
             Self::ExportWorkspace => "Export workspace",

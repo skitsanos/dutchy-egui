@@ -41,11 +41,12 @@ Issues Ledger ticket before work starts.
    [OptionTileGroup](form-primitives.md#option-tiles), a
    [split modal](modals-drawers.md#preview-and-form) and a
    [resizable textarea](forms.md#resizable-textarea).
-4. **Dashboards.** A repository-owned charts family: sparkline, bar, donut,
-   gauge and calendar heatmap with flat fills, square markers, token colors,
-   hover tooltips, host-formatted labels and an accessible text summary. No
-   plotting crate. [BackgroundTasks](background-tasks.md) lists running and
-   failed work and returns cancel and retry requests. The Export workspace
+4. **Dashboards.** [Sparkline](sparkline.md) shows a single series and a
+   host-written accessible summary. Its Showcase page pairs Stats and
+   DataTable in a service dashboard. Bar, donut, gauge and calendar heatmap
+   charts can follow the needs of DutchyDash.
+   [BackgroundTasks](background-tasks.md) lists running and failed work
+   and returns cancel and retry requests. The Export workspace
    composes it with StatusBar and Activity. **Calendar** exposes a month
    grid with event markers and range selection over the date math already
    behind DatePicker.

@@ -18,6 +18,7 @@ come next, and each component guide states its limits.
 | Spinner | Web | Three-sided square; 12/16/20 sizes; color, pause, reduced motion, clipped-widget scheduling |
 | Progress | Web | Determinate/custom maximum and indeterminate; 4/8/16-point tracks; four fills; labels/percentages; sanitized range metadata and reduced motion |
 | Stats | Web | Host-formatted KPIs, four surfaces, detailed context/accent, explicit direction/sentiment, responsive grids/compact rows and stable identity |
+| [Sparkline](sparkline.md) | Port addition | One borrowed series with gap and spike preservation, a passive named image with a host-written summary, and width that fits its parent. |
 | Pagination | Web | Numbered/ellipsis and compact controls; current-page metadata, stable focus, disabled endpoints, empty/invalid ranges, bounded large counts, wrapping, and host-owned page/data requests |
 | Accordion | Web | Controlled single/multiple expansion, accent-edge/bordered surfaces, keyboard headers, named regions, disabled items, wrapping and stable body scopes |
 | Tabs | Web | Underline/segmented, full width or natural width, horizontal overflow, manual keyboard activation, roving focus, disabled items, independent close requests and focus after removal. No docking, reorder dragging, overflow menu, or arbitrary icons yet. |

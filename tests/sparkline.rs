@@ -1,0 +1,285 @@
+//! Sparkline semantics and geometry through the public widget API.
+
+mod common;
+
+use dutchy_egui::{
+    Accent, Mode, Sparkline, Theme,
+    tokens::{border, metrics},
+};
+use egui::{Key, Rect, Shape, Ui, accesskit::Role, epaint::PathShape};
+use egui_kittest::{
+    Harness,
+    kittest::{NodeT, Queryable},
+};
+
+const NAME: &str = "Hourly request volume";
+
+struct Host {
+    samples: Vec<f64>,
+    summary: &'static str,
+    rect: Rect,
+}
+
+fn chart(mode: Mode, scale: f32, width: f32, samples: Vec<f64>) -> Harness<'static, Host> {
+    Harness::builder()
+        .with_context_setup(move |ctx| common::install(ctx, Theme::new(Accent::Orange, mode)))
+        .with_pixels_per_point(scale)
+        .with_size([width, 200.0])
+        .build_ui_state(
+            |ui: &mut Ui, host: &mut Host| {
+                let _ = ui.button("Previous range");
+                let available = ui.available_width();
+                let rect = ui
+                    .add(Sparkline::new(&host.samples, NAME, host.summary).width(200.0))
+                    .rect;
+                assert!(rect.width() <= available && rect.width() <= 200.0);
+                host.rect = rect;
+                let _ = ui.button("Next range");
+            },
+            Host {
+                samples,
+                summary: "Request volume rose over the last hour.",
+                rect: Rect::NOTHING,
+            },
+        )
+}
+
+#[test]
+fn the_named_image_tracks_host_data_and_leaves_tab_order_to_controls() {
+    let mut h = chart(Mode::Light, 1.0, 300.0, vec![1.0, 8.0]);
+    h.run();
+    let image = h.get_by_role_and_label(Role::Image, NAME);
+    let identity = image.accesskit_node().locate();
+    assert_eq!(
+        image.accesskit_node().data().description(),
+        Some(h.state().summary)
+    );
+
+    h.get_by_role_and_label(Role::Button, "Previous range")
+        .focus();
+    h.run();
+    h.key_press(Key::Tab);
+    h.run();
+    assert!(
+        h.get_by_role_and_label(Role::Button, "Next range")
+            .is_focused()
+    );
+
+    h.state_mut().samples.clear();
+    h.state_mut().summary = "No sample has arrived for this range.";
+    h.run();
+    let image = h.get_by_role_and_label(Role::Image, NAME).accesskit_node();
+    assert_eq!(image.locate(), identity);
+    assert_eq!(image.data().description(), Some(h.state().summary));
+    assert_eq!(h.query_all_by_role(Role::Image).count(), 1);
+    assert!(paths(&h).is_empty());
+    assert!(markers(&h).is_empty());
+}
+
+#[test]
+fn flat_single_point_and_missing_series_keep_their_shape_at_narrow_widths() {
+    for (mode, scale) in [(Mode::Light, 1.0), (Mode::Dark, 2.0)] {
+        let mut h = chart(mode, scale, 126.0, vec![4.0; 3]);
+        h.run();
+        let rect = h.state().rect;
+        assert_eq!(rect.height(), metrics::SPARKLINE_HEIGHT);
+        let flat = &paths(&h)[0].points;
+        assert_eq!(flat.len(), 3);
+        assert!(
+            flat.iter()
+                .all(|point| rect.contains(*point) && point.y == rect.center().y)
+        );
+
+        h.state_mut().samples = vec![4.0];
+        h.run();
+        assert!(paths(&h).is_empty());
+        assert_eq!(markers(&h)[0].center(), rect.center());
+
+        h.state_mut().samples = vec![2.0, 1.0, f64::NAN, 3.0, 6.0, f64::INFINITY, 5.0];
+        h.run();
+        let paths = paths(&h);
+        assert_eq!(paths.len(), 2);
+        assert_eq!(markers(&h).len(), 1);
+        assert!(rect.contains_rect(markers(&h)[0]));
+        // Each value keeps its sample position, and only finite values
+        // (1 to 6 here) set the vertical range.
+        let drawn = [
+            paths[0].points.as_slice(),
+            paths[1].points.as_slice(),
+            &[markers(&h)[0].center()],
+        ]
+        .concat();
+        let expected = [(0, 2.0), (1, 1.0), (3, 3.0), (4, 6.0), (6, 5.0)];
+        assert_eq!(drawn.len(), expected.len());
+        for (point, (index, value)) in drawn.iter().zip(expected) {
+            let at = sample_point(rect, 7, index, (value - 1.0) / 5.0);
+            assert!((*point - at).length() < 0.01, "{point:?} != {at:?}");
+        }
+    }
+}
+
+#[test]
+fn gaps_inside_a_pixel_column_do_not_multiply_shapes() {
+    for (mode, scale) in [(Mode::Light, 1.0), (Mode::Dark, 2.0)] {
+        // A finite value with a missing neighbour throughout, then one with
+        // every third sample missing.
+        for period in [2, 3] {
+            let samples = (0..20_000)
+                .map(|i| match i % period {
+                    0 if period == 2 => f64::NAN,
+                    2 => f64::NAN,
+                    _ => (i % 7) as f64,
+                })
+                .collect();
+            let mut h = chart(mode, scale, 126.0, samples);
+            h.run();
+            let plot = h.state().rect.shrink(metrics::SPARKLINE_MARKER / 2.0);
+            let pixel_columns = (plot.width() * scale).ceil() as usize;
+            let paths = paths(&h);
+            assert_eq!(paths.len(), 1, "period {period}");
+            assert!(markers(&h).is_empty(), "period {period}");
+            assert!(paths[0].points.len() <= 4 * pixel_columns);
+        }
+
+        // A gap wider than a pixel column still breaks the line.
+        let mut samples = vec![1.0; 10_000];
+        samples[4_000..6_000].fill(f64::NAN);
+        let mut h = chart(mode, scale, 126.0, samples);
+        h.run();
+        assert_eq!(paths(&h).len(), 2);
+    }
+}
+
+#[test]
+fn dense_series_keep_one_group_per_physical_pixel() {
+    let samples = (0..20_000).map(|i| (i % 7) as f64).collect();
+    let mut h = chart(Mode::Dark, 2.0, 126.0, samples);
+    h.run();
+    let plot = h.state().rect.shrink(metrics::SPARKLINE_MARKER / 2.0);
+    let points = paths(&h)[0].points.len();
+    // More points than four per logical point: the groups follow pixels.
+    assert!(points > 4 * plot.width().ceil() as usize, "{points}");
+    assert!(points <= 4 * (plot.width() * 2.0).ceil() as usize);
+}
+
+#[test]
+fn width_ignores_non_finite_points_and_falls_back_without_a_bound() {
+    let mut h = Harness::builder()
+        .with_size([300.0, 400.0])
+        .with_context_setup(|ctx| common::install(ctx, Theme::default()))
+        .build_ui_state(
+            |ui: &mut Ui, widths: &mut Vec<f32>| {
+                let samples = [1.0, 2.0];
+                let full = ui.available_width();
+                widths.clear();
+                widths.push(full);
+                for points in [f32::NAN, f32::INFINITY, -5.0] {
+                    let chart = Sparkline::new(&samples, NAME, "s").width(points);
+                    widths.push(ui.add(chart).rect.width());
+                }
+                let unbounded =
+                    Rect::from_min_size(ui.cursor().min, egui::vec2(f32::INFINITY, 80.0));
+                ui.scope_builder(egui::UiBuilder::new().max_rect(unbounded), |ui| {
+                    assert!(ui.available_width().is_infinite());
+                    widths.push(ui.add(Sparkline::new(&samples, NAME, "s")).rect.width());
+                });
+            },
+            Vec::new(),
+        );
+    h.run();
+    let widths = h.state();
+    assert_eq!(widths[1..4], [widths[0], widths[0], 0.0]);
+    assert_eq!(widths[4], metrics::SPARKLINE_WIDTH);
+}
+
+/// The centre of a sample in a chart of `len` samples, `fraction` up the plot.
+fn sample_point(rect: Rect, len: usize, index: usize, fraction: f64) -> egui::Pos2 {
+    let plot = rect.shrink(metrics::SPARKLINE_MARKER / 2.0);
+    egui::pos2(
+        egui::lerp(plot.x_range(), index as f32 / (len - 1) as f32),
+        egui::lerp(plot.bottom()..=plot.top(), fraction as f32),
+    )
+}
+
+#[test]
+fn all_non_finite_samples_leave_the_plot_empty() {
+    let mut h = chart(
+        Mode::Dark,
+        2.0,
+        126.0,
+        vec![f64::INFINITY, f64::NAN, f64::NEG_INFINITY],
+    );
+    h.run();
+    h.get_by_role_and_label(Role::Image, NAME);
+    assert!(paths(&h).is_empty());
+    assert!(markers(&h).is_empty());
+}
+
+#[test]
+fn dense_series_retains_spikes_and_endpoints_even_when_the_finite_span_overflows() {
+    for (mode, scale) in [(Mode::Light, 1.0), (Mode::Dark, 2.0)] {
+        let mut samples = vec![0.0; 10_000];
+        samples[100] = f64::MAX;
+        samples[101] = -f64::MAX;
+        let mut h = chart(mode, scale, 126.0, samples);
+        h.run();
+        let rect = h.state().rect;
+        let plot = rect.shrink(metrics::SPARKLINE_MARKER / 2.0);
+        let paths = paths(&h);
+        assert_eq!(paths.len(), 1);
+        let points = &paths[0].points;
+        let pixel_columns = (plot.width() * scale).ceil() as usize;
+        assert!(points.len() <= 4 * pixel_columns);
+        assert!(points.iter().all(|point| rect.contains(*point)));
+        assert_eq!(points.first().unwrap().x, plot.left());
+        assert_eq!(points.last().unwrap().x, plot.right());
+        let peak = points
+            .iter()
+            .position(|point| point.y == plot.top())
+            .unwrap();
+        let trough = points
+            .iter()
+            .position(|point| point.y == plot.bottom())
+            .unwrap();
+        assert!(
+            peak < trough,
+            "retained extremes must stay in chronological order"
+        );
+        assert_eq!(points[0].y, plot.center().y);
+    }
+}
+
+fn paths<'a>(h: &'a Harness<'_, Host>) -> Vec<&'a PathShape> {
+    let stroke = egui::epaint::PathStroke::new(
+        border::STANDARD,
+        Theme::from_context(&h.ctx).palette.foreground,
+    );
+    h.output()
+        .shapes
+        .iter()
+        .filter_map(|clipped| match &clipped.shape {
+            Shape::Path(path) if path.stroke == stroke => {
+                assert_eq!(clipped.clip_rect, h.state().rect);
+                Some(path)
+            }
+            _ => None,
+        })
+        .collect()
+}
+
+fn markers(h: &Harness<'_, Host>) -> Vec<Rect> {
+    let ink = Theme::from_context(&h.ctx).palette.foreground;
+    h.output()
+        .shapes
+        .iter()
+        .filter_map(|clipped| match &clipped.shape {
+            Shape::Rect(shape)
+                if shape.fill == ink
+                    && shape.rect.size() == egui::Vec2::splat(metrics::SPARKLINE_MARKER) =>
+            {
+                Some(shape.rect)
+            }
+            _ => None,
+        })
+        .collect()
+}
