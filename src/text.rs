@@ -6,9 +6,10 @@ use crate::{
 };
 use egui::{
     Color32, Label, Response, Ui, Widget,
+    accesskit::Role,
     text::{LayoutJob, TextFormat},
 };
-use std::{borrow::Cow, ops::Range};
+use std::{borrow::Cow, num::NonZeroUsize, ops::Range};
 
 /// Semantic text color, resolved against the current theme.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -67,6 +68,7 @@ pub struct Text<'a> {
     uppercase: bool,
     italic: bool,
     highlight: &'a [Range<usize>],
+    heading_level: Option<NonZeroUsize>,
 }
 
 impl<'a> Text<'a> {
@@ -83,10 +85,13 @@ impl<'a> Text<'a> {
             uppercase: false,
             italic: false,
             highlight: &[],
+            heading_level: None,
         }
     }
 
     /// Bold uppercase Space Grotesk with tight tracking.
+    ///
+    /// Use [`Self::heading_level`] to add heading semantics.
     pub fn heading(text: impl Into<Cow<'a, str>>) -> Self {
         Self::new(text)
             .family(Family::Display)
@@ -94,6 +99,15 @@ impl<'a> Text<'a> {
             .weight(Weight::Bold)
             .tracking(Tracking::Tighter)
             .uppercase(true)
+    }
+
+    /// Expose this text as an accessible heading at the given one-based level
+    /// when added to a [`Ui`].
+    ///
+    /// This applies to any visual style. Pass zero to clear the heading level.
+    pub fn heading_level(mut self, level: usize) -> Self {
+        self.heading_level = NonZeroUsize::new(level);
+        self
     }
 
     /// Uppercase technical label.
@@ -228,8 +242,6 @@ impl Widget for Text<'_> {
         {
             self.color = TextColor::Custom(color);
         }
-        // Uppercase is a visual treatment; assistive technology gets the text as written.
-        let name = self.uppercase.then(|| self.text.to_string());
         let mut job = self.layout_job(&theme, ui.available_width());
         // egui continues text in a left-to-right wrapping row and raises its
         // first line to the row height. Place it there the way egui places its
@@ -242,8 +254,16 @@ impl Widget for Text<'_> {
             }
         }
         let response = add_ragged(ui, job);
-        if let Some(name) = &name {
-            name_as_written(&response, name);
+        if let Some(level) = self.heading_level {
+            response.ctx.accesskit_node_builder(response.id, |node| {
+                node.set_role(Role::Heading);
+                node.set_label(self.text.as_ref());
+                // AccessKit stores levels starting at zero.
+                node.set_level(level.get() - 1);
+                node.clear_value();
+            });
+        } else if self.uppercase {
+            name_as_written(&response, self.text.as_ref());
         }
         response
     }

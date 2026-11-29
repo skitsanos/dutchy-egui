@@ -21,7 +21,7 @@ fn initialize(ctx: &egui::Context) {
 }
 
 fn content(ui: &mut egui::Ui) {
-    ui.add(Text::heading("Design with clarity."));
+    ui.add(Text::heading("Design with clarity.").heading_level(1));
     if ui.add(Button::new("Save changes")).clicked() {
         // Update application state.
     }
@@ -36,6 +36,11 @@ values through `theme.palette`. The installed style also disables egui's
 scroll-edge fade so scroll areas keep flat fills. Uppercase is visual;
 accessible names retain the host's casing. Text supports family, size, actual
 weight, tracking, leading, color, wrapping and egui's italic treatment.
+
+Use `Text::heading_level` to expose a heading in the accessibility tree.
+Choose its one-based level from the page hierarchy. The same builder works
+with any text size or style, and `Text::heading` also serves as a visual preset
+for wordmarks and display samples.
 
 `bundled-fonts` embeds twelve upright faces: Regular/Medium/SemiBold/Bold for
 Dutchy Display, Dutchy Body and Dutchy Mono, derived from Space Grotesk, Inter

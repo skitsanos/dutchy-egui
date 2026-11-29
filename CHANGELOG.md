@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.15.0 — 2026-11-29
+
+- Add opt-in accessible heading levels to `Text`, independent of typography
+  (DS-138).
 - Keep Popover open when a list or menu from its content is clicked.
   Clicks on unrelated floating panels dismiss Popover, and Escape closes
   child popups first, including popups with host-owned open state. A child
