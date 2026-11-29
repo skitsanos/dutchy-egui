@@ -185,6 +185,19 @@ fn press(h: &mut Harness<'_, Host>, key: Key) {
     h.run_steps(5);
 }
 
+fn escape_in_one_frame(h: &mut Harness<'_, Host>) {
+    for pressed in [true, false] {
+        h.input_mut().events.push(egui::Event::Key {
+            key: Key::Escape,
+            physical_key: Some(Key::Escape),
+            pressed,
+            repeat: false,
+            modifiers: egui::Modifiers::NONE,
+        });
+    }
+    h.step();
+}
+
 /// Open the child surface and return the role and label of an entry on it.
 fn open_child(h: &mut Harness<'_, Host>) -> (Role, &'static str) {
     let entry = match h.state().child {
@@ -292,6 +305,40 @@ fn a_child_popup_that_stays_open_does_not_hold_escape() {
             assert_eq!(h.state().modal, modal.then_some(false));
         }
     }
+}
+
+#[test]
+fn escape_on_the_follow_up_frame_reaches_the_modal() {
+    let mut h = harness(Child::Pinned, true);
+    assert!(h.query_by_label("Pinned hint").is_some());
+    escape_in_one_frame(&mut h);
+    assert!(h.state().open);
+    assert!(h.state().dismissals.is_empty());
+    assert_eq!(h.state().modal, Some(true));
+
+    escape_in_one_frame(&mut h);
+    assert!(!h.state().open);
+    assert_eq!(h.state().dismissals, [PopoverDismissal::Escape]);
+    assert_eq!(h.state().modal, Some(false));
+}
+
+#[test]
+fn escape_on_the_follow_up_frame_goes_to_a_remaining_child_after_a_list_closes() {
+    let mut h = harness(Child::Pinned, true);
+    let entry = open_child(&mut h);
+    escape_in_one_frame(&mut h);
+    assert!(h.state().open);
+    assert_eq!(h.state().modal, Some(true));
+
+    escape_in_one_frame(&mut h);
+    assert!(!shown(&h, entry));
+    assert!(h.state().open, "the remaining popup gets the second press");
+    assert_eq!(h.state().modal, Some(true));
+
+    h.step();
+    assert!(!h.state().open);
+    assert_eq!(h.state().dismissals, [PopoverDismissal::Escape]);
+    assert_eq!(h.state().modal, Some(true));
 }
 
 #[test]

@@ -121,19 +121,16 @@ impl<'a> Popover<'a> {
         let popup = (*self.open)
             .then(|| {
                 self.surface(&trigger, id, |ui| {
-                    layers::show_content(ui, &mut children, !given_escape.is_empty(), content)
+                    layers::show_content(ui, &mut children, &given_escape, content)
                 })
             })
             .flatten();
         if let Some(shown) = &popup {
             set_bounds(id, &shown.response);
             let settled = memory.opened_frame != frame;
-            // A child that stays open after Escape does not hold the key.
-            let unanswered = children.kept_open(&given_escape);
-            dismissed = dismissal(&trigger, &shown.response, settled, &children.layers)
-                .or(unanswered.then_some(PopoverDismissal::Escape));
+            dismissed = dismissal(&trigger, &shown.response, settled, &children);
             *self.open = dismissed.is_none();
-            if children.given_escape && *self.open {
+            if children.escape == layers::Escape::GivenToChildren && *self.open {
                 memory.given_escape = children.layers;
                 ui.ctx().request_repaint();
             }
@@ -276,9 +273,14 @@ fn dismissal(
     trigger: &Response,
     popup: &Response,
     settled: bool,
-    child_layers: &[LayerId],
+    children: &layers::Children,
 ) -> Option<PopoverDismissal> {
     let ctx = &trigger.ctx;
+    let unanswered = children.escape == layers::Escape::Unanswered;
+    if unanswered && ctx.input(|i| i.key_pressed(Key::Escape)) {
+        // The previous press closes Popover. Leave the new press for its parent.
+        return Some(PopoverDismissal::Escape);
+    }
     if popup.should_close() {
         return Some(
             if ctx.input_mut(|i| i.consume_key(Modifiers::NONE, Key::Escape)) {
@@ -295,9 +297,11 @@ fn dismissal(
                 && !ctx.rect_contains_pointer(popup.layer_id, popup.rect)
                 && !ctx
                     .layer_id_at(pos)
-                    .is_some_and(|layer| child_layers.contains(&layer))
+                    .is_some_and(|layer| children.layers.contains(&layer))
         });
-    outside.then_some(PopoverDismissal::Outside)
+    outside
+        .then_some(PopoverDismissal::Outside)
+        .or(unanswered.then_some(PopoverDismissal::Escape))
 }
 
 fn restore_focus(trigger: &Response, surface: egui::Id, usable: bool) -> bool {

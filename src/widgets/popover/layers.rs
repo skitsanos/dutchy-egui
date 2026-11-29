@@ -4,29 +4,29 @@ use egui::{Context, Event, Key, LayerId, Order, Ui, containers::menu::MenuState}
 #[derive(Default)]
 pub(super) struct Children {
     pub layers: Vec<LayerId>,
-    /// Escape was left to these popups, and none of them consumed it.
-    pub given_escape: bool,
+    pub escape: Escape,
 }
 
-impl Children {
-    /// The popups that were given Escape in the previous pass are all still
-    /// shown, so none of them closed on it.
-    pub fn kept_open(&self, given_escape: &[LayerId]) -> bool {
-        !given_escape.is_empty() && given_escape.iter().all(|layer| self.layers.contains(layer))
-    }
+#[derive(Clone, Copy, Default, PartialEq, Eq)]
+pub(super) enum Escape {
+    #[default]
+    None,
+    /// The children saw this pass's key and left it unconsumed.
+    GivenToChildren,
+    /// All children that saw Escape in the previous pass are still open.
+    Unanswered,
 }
 
-/// Run the content and record its popups in a pass with a click or Escape,
-/// or when `watch` asks for them.
+/// Record the content's popups for a click, Escape, or a pending dismissal.
 pub(super) fn show_content<R>(
     ui: &mut Ui,
     children: &mut Children,
-    watch: bool,
+    previous_escape: &[LayerId],
     content: impl FnOnce(&mut Ui) -> R,
 ) -> R {
     let ctx = ui.ctx().clone();
     let acted = ctx.input(|input| input.pointer.any_click() || input.key_pressed(Key::Escape));
-    if !watch && !acted {
+    if previous_escape.is_empty() && !acted {
         return content(ui);
     }
 
@@ -49,11 +49,17 @@ pub(super) fn show_content<R>(
                 }),
         );
     });
-    if !children.layers.is_empty() && ctx.input(|input| input.key_pressed(Key::Escape)) {
+    if !previous_escape.is_empty()
+        && previous_escape
+            .iter()
+            .all(|layer| children.layers.contains(layer))
+    {
+        children.escape = Escape::Unanswered;
+    } else if !children.layers.is_empty() && ctx.input(|input| input.key_pressed(Key::Escape)) {
         // A child popup closes on Escape without consuming it. Clear the
         // key before the enclosing Popup and any enclosing Modal evaluate
         // dismissal. The next pass checks that a child did close.
-        children.given_escape = true;
+        children.escape = Escape::GivenToChildren;
         ctx.input_mut(|input| {
             input.events.retain(|event| {
                 !matches!(

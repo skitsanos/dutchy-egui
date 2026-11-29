@@ -36,10 +36,11 @@ Selects, comboboxes, date pickers and menus work inside the panel. Their
 lists can extend past the surface and still receive clicks without closing
 the panel. This also applies to egui popups rendered by the panel's content
 with a host-owned open flag, such as `egui::Popup::open_bool`. Escape closes
-the child popup first. A child popup that is still open on the next frame
-did not answer the key, so the panel closes then; a child that consumes
-Escape for its own use keeps the panel open. Clicking an unrelated floating
-panel still dismisses the Popover.
+the child popup first. If the child ignores Escape, Popover closes on the
+next frame, and an Escape pressed on that frame reaches the enclosing Modal,
+Drawer or host. A child that consumes Escape for its own use keeps Popover
+open.
+Clicking an unrelated floating panel dismisses Popover.
 
 Use Modal for a blocking dialog. Popover works inside a Modal.
 
@@ -47,5 +48,6 @@ Use Modal for a blocking dialog. Popover works inside a Modal.
 
 - The panel is not modal: it does not trap focus or block the page behind.
 - A click outside closes the panel together with any list open inside it.
-- One popover per trigger. Nested popovers are not covered.
+- One popover per trigger. Nested popovers are not covered; an outer
+  Popover takes an Escape pressed on the frame the inner one closes.
 - In a window narrower than the panel, the surface spans the full width.

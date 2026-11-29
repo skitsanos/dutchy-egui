@@ -5,7 +5,9 @@
 - Keep Popover open when a list or menu from its content is clicked.
   Clicks on unrelated floating panels dismiss Popover, and Escape closes
   child popups first, including popups with host-owned open state. A child
-  popup that stays open after Escape does not hold the key (DS-137).
+  popup that stays open after Escape does not hold the key: Popover closes
+  on the next frame, and an Escape pressed on that frame reaches the
+  enclosing Modal, Drawer or host (DS-137).
 
 ## 1.14.0 — 2026-11-27
 
