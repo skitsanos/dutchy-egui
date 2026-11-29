@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.16.0 — 2026-11-29
+
 - Add Sparkline for a single host-owned series with an accessible summary.
   The Showcase dashboard pairs it with Stats and DataTable (DS-139).
 
