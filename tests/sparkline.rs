@@ -151,15 +151,67 @@ fn gaps_inside_a_pixel_column_do_not_multiply_shapes() {
 }
 
 #[test]
+fn empty_pixel_columns_break_the_line_just_above_the_thinning_threshold() {
+    for (mode, scale, count) in [(Mode::Light, 1.0, 198), (Mode::Dark, 2.0, 394)] {
+        let mut samples = vec![1.0; count];
+        let first_missing = count / 2;
+        samples[first_missing..first_missing + 2].fill(f64::NAN);
+        let mut h = chart(mode, scale, 300.0, samples);
+        h.run();
+
+        let rect = h.state().rect;
+        let plot = rect.shrink(metrics::SPARKLINE_MARKER / 2.0);
+        assert_eq!(count, (plot.width() * scale) as usize + 2);
+        let before = sample_point(rect, count, first_missing - 1, 0.5);
+        let after = sample_point(rect, count, first_missing + 2, 0.5);
+        assert_eq!((after.x * scale).floor() - (before.x * scale).floor(), 3.0);
+
+        let segments = paths(&h);
+        assert_eq!(segments.len(), 2, "two empty columns must break the line");
+        assert!(segments[0].points.last().unwrap().distance(before) < 0.01);
+        assert!(segments[1].points[0].distance(after) < 0.01);
+        assert!(markers(&h).is_empty());
+    }
+}
+
+#[test]
+fn a_complete_series_one_pixel_apart_stays_one_line_at_fractional_scales() {
+    // With one sample per physical pixel, rounding can skip a column even
+    // though no sample is missing. The plot is pixel-aligned at 1.5× and 3×
+    // for half or all of these widths.
+    for scale in [1.5, 3.0] {
+        for width in (120..=330).step_by(7) {
+            let mut h = chart(Mode::Light, scale, width as f32, vec![1.0, 2.0]);
+            h.run();
+            let plot = h.state().rect.shrink(metrics::SPARKLINE_MARKER / 2.0);
+            let count = (plot.width() * scale) as usize + 1;
+            h.state_mut().samples = (0..count).map(|i| (i % 5) as f64).collect();
+            h.run();
+            assert_eq!(paths(&h).len(), 1, "scale {scale}, width {width}");
+            assert!(markers(&h).is_empty(), "scale {scale}, width {width}");
+        }
+    }
+}
+
+#[test]
 fn dense_series_keep_one_group_per_physical_pixel() {
-    let samples = (0..20_000).map(|i| (i % 7) as f64).collect();
-    let mut h = chart(Mode::Dark, 2.0, 126.0, samples);
-    h.run();
-    let plot = h.state().rect.shrink(metrics::SPARKLINE_MARKER / 2.0);
-    let points = paths(&h)[0].points.len();
-    // More points than four per logical point: the groups follow pixels.
-    assert!(points > 4 * plot.width().ceil() as usize, "{points}");
-    assert!(points <= 4 * (plot.width() * 2.0).ceil() as usize);
+    for scale in [1.25, 2.0] {
+        let samples = (0..20_000).map(|i| (i % 7) as f64).collect();
+        let mut h = chart(Mode::Dark, scale, 126.0, samples);
+        h.run();
+        let plot = h.state().rect.shrink(metrics::SPARKLINE_MARKER / 2.0);
+        let points = &paths(&h)[0].points;
+        // More points than four per logical point: the groups follow pixels.
+        assert!(points.len() > 4 * plot.width().ceil() as usize);
+        let first_column = (plot.left() * scale).floor();
+        let last_column = (plot.right() * scale).ceil() - 1.0;
+        let mut counts = vec![0; (last_column - first_column) as usize + 1];
+        for point in points {
+            let column = (point.x * scale).floor().min(last_column);
+            counts[(column - first_column) as usize] += 1;
+        }
+        assert!(counts.iter().all(|&count| count <= 4), "{counts:?}");
+    }
 }
 
 #[test]

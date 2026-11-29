@@ -16,10 +16,10 @@ Finite samples set the vertical range for each chart. A flat series sits in
 the middle. Non-finite samples leave gaps in their original positions, and a
 finite value with no neighboring finite sample draws as a square. An empty
 series or one with only gaps keeps its space without drawing a line. When
-samples outnumber the physical pixel columns, each column keeps its first,
-last, low and high finite values in time order. A gap then breaks the line
-only where a whole column has no finite sample, so frequent missing samples
-cost no more to draw than a complete series.
+samples outnumber the physical columns touched by the plot, each column
+keeps its first, last, low and high finite values in time order. The chart
+groups samples by their plotted x position at the current display scale. A
+column whose samples are all missing breaks the line.
 
 The line uses the current surface's text color and the shared two-point
 stroke. The chart fills the available width by default. Set

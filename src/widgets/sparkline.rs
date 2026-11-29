@@ -6,9 +6,10 @@ use crate::tokens::{border, metrics};
 
 /// A read-only line chart for one borrowed series of evenly spaced samples.
 ///
-/// Non-finite values break the line. Finite values set the vertical range
-/// for this view, with a flat series centered. The supplied name and summary
-/// describe the chart as a single image to accessibility clients.
+/// Finite values set the vertical range, with a flat series centered.
+/// Non-finite samples leave gaps. In dense series, a gap breaks the line
+/// when it leaves a physical pixel column empty. The supplied name and
+/// summary describe the chart as a single image to accessibility clients.
 #[must_use = "Add the sparkline to a Ui"]
 pub struct Sparkline<'a> {
     samples: &'a [f64],
@@ -115,36 +116,70 @@ impl Range {
 }
 
 fn paint(painter: &Painter, plot: Rect, samples: &[f64], range: Range, stroke: Stroke) {
-    let pixel_columns = (plot.width() * painter.pixels_per_point()).ceil() as usize;
-    let group_size = samples.len().div_ceil(pixel_columns.max(1)).max(1);
-    let point = |index: usize, value| {
-        let x = if samples.len() == 1 {
+    let left = f64::from(plot.left());
+    let right = f64::from(plot.right());
+    let scale = f64::from(painter.pixels_per_point());
+    let first_column = (left * scale).floor();
+    // Keep the endpoint on the last column inside the plot.
+    let last_column = (right * scale).ceil() - 1.0;
+    let thin = samples.len() as f64 > last_column - first_column + 1.0;
+    let x_at = |index: usize| {
+        if samples.len() == 1 {
             plot.center().x
         } else {
-            egui::lerp(plot.x_range(), index as f32 / (samples.len() - 1) as f32)
-        };
+            egui::lerp(left..=right, index as f64 / (samples.len() - 1) as f64) as f32
+        }
+    };
+    let column_at = |index| {
+        if thin {
+            (f64::from(x_at(index)) * scale).floor().min(last_column)
+        } else {
+            index as f64
+        }
+    };
+    let point = |index, value| {
         egui::pos2(
-            x,
+            x_at(index),
             egui::lerp(plot.bottom()..=plot.top(), range.fraction(value)),
         )
     };
-    // Each group covers at most one physical pixel column. A group without a
-    // finite sample breaks the line; narrower gaps cannot show and join.
+
+    // Only a column of missing samples breaks the line. Rounding can leave a
+    // column with no sample at one-pixel spacing, which is not a gap.
     let mut segment = Vec::new();
-    for (group, samples) in samples.chunks(group_size).enumerate() {
-        let start = group * group_size;
-        let Some(indices) = extrema(samples) else {
+    for group in sample_groups(samples.len(), column_at) {
+        let start = group.start;
+        let values = &samples[group];
+        let Some(indices) = extrema(values) else {
             flush(painter, &mut segment, stroke);
             continue;
         };
-        segment.push(point(start + indices[0], samples[indices[0]]));
+        segment.push(point(start + indices[0], values[indices[0]]));
         for pair in indices.windows(2) {
             if pair[0] != pair[1] {
-                segment.push(point(start + pair[1], samples[pair[1]]));
+                segment.push(point(start + pair[1], values[pair[1]]));
             }
         }
     }
     flush(painter, &mut segment, stroke);
+}
+
+/// Consecutive sample ranges that share a column.
+fn sample_groups(
+    len: usize,
+    column_at: impl Fn(usize) -> f64,
+) -> impl Iterator<Item = std::ops::Range<usize>> {
+    let mut samples = (0..len)
+        .map(move |index| (index, column_at(index)))
+        .peekable();
+    std::iter::from_fn(move || {
+        let (start, column) = samples.next()?;
+        let mut end = start + 1;
+        while let Some((last, _)) = samples.next_if(|&(_, next)| next == column) {
+            end = last + 1;
+        }
+        Some(start..end)
+    })
 }
 
 /// Draw a segment as a line, or as a square marker for an isolated value.
