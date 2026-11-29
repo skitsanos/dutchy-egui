@@ -118,10 +118,17 @@ impl Range {
 fn paint(painter: &Painter, plot: Rect, samples: &[f64], range: Range, stroke: Stroke) {
     let left = f64::from(plot.left());
     let right = f64::from(plot.right());
+    let to_screen = painter
+        .ctx()
+        .layer_transform_to_global(painter.layer_id())
+        .unwrap_or_default();
     let scale = f64::from(painter.pixels_per_point());
-    let first_column = (left * scale).floor();
-    // Keep the endpoint on the last column inside the plot.
-    let last_column = (right * scale).ceil() - 1.0;
+    let pixel_x = |x| f64::from(to_screen.mul_pos(egui::pos2(x, 0.0)).x) * scale;
+    let start_x = pixel_x(plot.left());
+    let end_x = pixel_x(plot.right());
+    let first_column = start_x.min(end_x).floor();
+    // Keep samples at the right edge in the last column inside the plot.
+    let last_column = start_x.max(end_x).ceil() - 1.0;
     let thin = samples.len() as f64 > last_column - first_column + 1.0;
     let x_at = |index: usize| {
         if samples.len() == 1 {
@@ -132,7 +139,7 @@ fn paint(painter: &Painter, plot: Rect, samples: &[f64], range: Range, stroke: S
     };
     let column_at = |index| {
         if thin {
-            (f64::from(x_at(index)) * scale).floor().min(last_column)
+            pixel_x(x_at(index)).floor().min(last_column)
         } else {
             index as f64
         }

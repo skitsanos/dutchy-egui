@@ -175,6 +175,66 @@ fn empty_pixel_columns_break_the_line_just_above_the_thinning_threshold() {
 }
 
 #[test]
+fn missing_samples_break_the_line_in_a_four_times_zoomed_scene() {
+    const ZOOM: f32 = 4.0;
+    // The 784-pixel plot is sparse with 400 samples and dense with 786.
+    for (count, missing) in [(400, 99..100), (786, 393..395)] {
+        let mut samples = vec![1.0; count];
+        samples[missing.clone()].fill(f64::NAN);
+        let mut h = Harness::builder()
+            .with_size([1024.0, 400.0])
+            .with_pixels_per_point(1.0)
+            .with_context_setup(|ctx| common::install(ctx, Theme::default()))
+            .build_ui_state(
+                move |ui, screen_plot| {
+                    let mut view = Rect::from_min_size(
+                        egui::Pos2::ZERO,
+                        ui.available_size_before_wrap() / ZOOM,
+                    );
+                    egui::Scene::new()
+                        .zoom_range(0.25..=ZOOM)
+                        .show(ui, &mut view, |ui| {
+                            let response = ui.add(
+                                Sparkline::new(&samples, NAME, "Missing samples").width(200.0),
+                            );
+                            let transform =
+                                ui.ctx().layer_transform_to_global(ui.layer_id()).unwrap();
+                            assert_eq!(transform.scaling, ZOOM);
+                            *screen_plot =
+                                transform * response.rect.shrink(metrics::SPARKLINE_MARKER / 2.0);
+                        });
+                },
+                Rect::NOTHING,
+            );
+        h.run();
+
+        let plot = *h.state();
+        assert_eq!(plot.width(), 784.0);
+        let stroke = egui::epaint::PathStroke::new(
+            border::STANDARD * ZOOM,
+            Theme::from_context(&h.ctx).palette.foreground,
+        );
+        let segments: Vec<_> = h
+            .output()
+            .shapes
+            .iter()
+            .filter_map(|clipped| match &clipped.shape {
+                Shape::Path(path) if path.stroke == stroke => Some(&path.points),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(
+            segments.len(),
+            2,
+            "the visible gap must break the line at {count} samples"
+        );
+        let x_at = |index: usize| egui::lerp(plot.x_range(), index as f32 / (count - 1) as f32);
+        assert!((segments[0].last().unwrap().x - x_at(missing.start - 1)).abs() < 0.01);
+        assert!((segments[1][0].x - x_at(missing.end)).abs() < 0.01);
+    }
+}
+
+#[test]
 fn a_complete_series_one_pixel_apart_stays_one_line_at_fractional_scales() {
     // With one sample per physical pixel, rounding can skip a column even
     // though no sample is missing. The plot is pixel-aligned at 1.5× and 3×

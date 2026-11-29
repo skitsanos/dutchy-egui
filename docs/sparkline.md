@@ -18,8 +18,9 @@ finite value with no neighboring finite sample draws as a square. An empty
 series or one with only gaps keeps its space without drawing a line. When
 samples outnumber the physical columns touched by the plot, each column
 keeps its first, last, low and high finite values in time order. The chart
-groups samples by their plotted x position at the current display scale. A
-column whose samples are all missing breaks the line.
+groups samples by their screen x position using the display scale and the
+egui layer transform, including zoom and pan in a Scene. A column whose
+samples are all missing breaks the line.
 
 The line uses the current surface's text color and the shared two-point
 stroke. The chart fills the available width by default. Set
