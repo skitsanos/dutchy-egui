@@ -29,6 +29,7 @@ releases a year, so expect a Dutchy major about as often.
 | Dutchy | egui | MSRV |
 | --- | --- | --- |
 | 1.x | 0.37 | 1.95 |
+| 2.x | 0.38 | 1.95 |
 
 Hosts use `dutchy_egui::egui`, or depend on the same egui minor, so the types
 match. Each major that upgrades egui adds a row. Only the newest major gets

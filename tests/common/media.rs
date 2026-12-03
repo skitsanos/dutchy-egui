@@ -29,8 +29,8 @@ pub fn install(ctx: &Context, probe: Shared) {
     let mut image = ColorImage::filled([160, 80], Color32::GREEN);
     for y in 0..80 {
         for x in 0..40 {
-            image.pixels[y * 160 + x] = Color32::RED;
-            image.pixels[y * 160 + x + 120] = Color32::BLUE;
+            image.pixels_mut()[y * 160 + x] = Color32::RED;
+            image.pixels_mut()[y * 160 + x + 120] = Color32::BLUE;
         }
     }
     let texture = ctx.load_texture("Fixture image", image, TextureOptions::NEAREST);

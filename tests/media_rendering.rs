@@ -252,8 +252,8 @@ fn contain_letterboxes_and_cover_crops_actual_texture_pixels_without_distortion(
                 let mut image = egui::ColorImage::filled([160, 80], egui::Color32::GREEN);
                 for y in 0..80 {
                     for x in 0..40 {
-                        image.pixels[y * 160 + x] = egui::Color32::RED;
-                        image.pixels[y * 160 + x + 120] = egui::Color32::BLUE;
+                        image.pixels_mut()[y * 160 + x] = egui::Color32::RED;
+                        image.pixels_mut()[y * 160 + x + 120] = egui::Color32::BLUE;
                     }
                 }
                 ui.ctx()

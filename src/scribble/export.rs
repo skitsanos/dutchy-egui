@@ -103,7 +103,7 @@ impl ScribbleSnapshot {
         use image::ImageEncoder as _;
         let image = self.rasterize(options)?;
         let rgba: Vec<u8> = image
-            .pixels
+            .pixels()
             .iter()
             .flat_map(Color32::to_srgba_unmultiplied)
             .collect();
@@ -111,8 +111,8 @@ impl ScribbleSnapshot {
         image::codecs::png::PngEncoder::new(&mut png)
             .write_image(
                 &rgba,
-                image.size[0] as u32,
-                image.size[1] as u32,
+                image.width() as u32,
+                image.height() as u32,
                 image::ExtendedColorType::Rgba8,
             )
             .map_err(|error| ScribbleError::Encoding(error.to_string()))?;

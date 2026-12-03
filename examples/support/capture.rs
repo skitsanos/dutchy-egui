@@ -92,7 +92,7 @@ impl Capture {
 
 #[cfg(feature = "png-export")]
 fn write(path: &std::path::Path, image: &ColorImage) -> Result<PathBuf, String> {
-    let [width, height] = image.size;
+    let [width, height] = image.resolution();
     let pixels = image.as_raw().to_vec();
     let buffer = image::RgbaImage::from_raw(width as u32, height as u32, pixels)
         .ok_or("pixel buffer size mismatch")?;
@@ -103,11 +103,11 @@ fn write(path: &std::path::Path, image: &ColorImage) -> Result<PathBuf, String> 
 #[cfg(not(feature = "png-export"))]
 fn write(path: &std::path::Path, image: &ColorImage) -> Result<PathBuf, String> {
     let path = path.with_extension("ppm");
-    let [width, height] = image.size;
+    let [width, height] = image.resolution();
     let mut bytes = format!("P6\n{width} {height}\n255\n").into_bytes();
     bytes.extend(
         image
-            .pixels
+            .pixels()
             .iter()
             .flat_map(|pixel| [pixel.r(), pixel.g(), pixel.b()]),
     );

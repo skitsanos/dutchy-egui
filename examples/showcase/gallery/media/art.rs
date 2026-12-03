@@ -48,10 +48,10 @@ fn art(index: usize, size: [usize; 2]) -> ColorImage {
 }
 fn block(image: &mut ColorImage, rect: [usize; 4], color: Color32) {
     let [x, y, w, h] = rect;
-    let [width, height] = image.size;
+    let [width, height] = image.resolution();
     for row in y * height / 1000..((y + h) * height / 1000).min(height) {
         for column in x * width / 1000..((x + w) * width / 1000).min(width) {
-            image.pixels[row * width + column] = color;
+            image.pixels_mut()[row * width + column] = color;
         }
     }
 }

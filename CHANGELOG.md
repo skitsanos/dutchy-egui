@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Breaking:** upgrade to egui 0.38. Hosts that name egui types through
+  `dutchy_egui::egui` or depend on egui directly move to 0.38 with it; the
+  minimum Rust version stays 1.95 (DS-140).
+- Visual: Markdown link underlines now sit directly under the text, and
+  inline code backgrounds end at the font instead of the line height, as egui
+  0.38 measures text decorations from the font.
+- Keep egui 0.38's new inline-code style square and flat under every Dutchy
+  theme, in the Dutchy muted color.
+
 ## 1.16.0 — 2026-11-29
 
 - Add Sparkline for a single host-owned series with an accessible summary.

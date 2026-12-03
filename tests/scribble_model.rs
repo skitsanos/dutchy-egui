@@ -127,16 +127,16 @@ fn raster_contains_ink_only_and_composites_connected_alpha_once_per_stroke() {
         .unwrap();
     let snapshot = drawing.snapshot();
     let image = snapshot.rasterize(Default::default()).unwrap();
-    assert_eq!(image.size, [32, 24]);
-    assert_eq!(image.pixels[0], Color32::TRANSPARENT);
-    assert_eq!(image.pixels[4 * 32 + 20].a(), 128);
-    assert_eq!(image.pixels[4 * 32 + 10].a(), 128);
+    assert_eq!(image.resolution(), [32, 24]);
+    assert_eq!(image.pixels()[0], Color32::TRANSPARENT);
+    assert_eq!(image.pixels()[4 * 32 + 20].a(), 128);
+    assert_eq!(image.pixels()[4 * 32 + 10].a(), 128);
     let paper = snapshot
         .rasterize(Options::default().background(Color32::WHITE))
         .unwrap();
-    assert_eq!(paper.pixels[0], Color32::WHITE);
-    assert_eq!(paper.pixels[4 * 32 + 10].a(), 255);
-    assert!((125..=129).contains(&paper.pixels[4 * 32 + 10].r()));
+    assert_eq!(paper.pixels()[0], Color32::WHITE);
+    assert_eq!(paper.pixels()[4 * 32 + 10].a(), 255);
+    assert!((125..=129).contains(&paper.pixels()[4 * 32 + 10].r()));
 }
 #[test]
 fn export_size_pixel_and_work_limits_reject_before_unbounded_allocations() {
@@ -175,7 +175,7 @@ fn png_decodes_to_the_same_rgba_pixels_and_dimensions_as_the_public_raster() {
     let decoded = image::load_from_memory(&png).unwrap().into_rgba8();
     assert_eq!(decoded.dimensions(), (80, 40));
     let expected: Vec<_> = rgba
-        .pixels
+        .pixels()
         .iter()
         .flat_map(Color32::to_srgba_unmultiplied)
         .collect();
@@ -193,6 +193,6 @@ fn fractional_export_rounding_uses_uniform_scale_and_background_covers_every_pix
     assert!(svg.contains("<rect width=\"5\" height=\"3\""));
     assert!(svg.contains("cx=\"2.500\" cy=\"1.500\" r=\"1.500\""));
     let raster = snapshot.rasterize(options).unwrap();
-    assert_eq!(raster.size, [5, 3]);
-    assert!(raster.pixels.iter().all(|pixel| pixel.a() == 255));
+    assert_eq!(raster.resolution(), [5, 3]);
+    assert!(raster.pixels().iter().all(|pixel| pixel.a() == 255));
 }

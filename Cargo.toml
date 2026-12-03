@@ -26,7 +26,7 @@ url-images = ["dep:ehttp", "dep:image", "image/jpeg", "image/png"]
 png-export = ["dep:image", "image/png"]
 
 [dependencies]
-egui = "0.37.0"
+egui = "0.38.0"
 ehttp = { version = "0.7.3", optional = true, default-features = false, features = ["streaming"] }
 image = { version = "0.25.10", optional = true, default-features = false }
 pulldown-cmark = { version = "0.13.6", optional = true, default-features = false }
@@ -35,8 +35,8 @@ pulldown-cmark = { version = "0.13.6", optional = true, default-features = false
 ehttp = { version = "0.7.3", default-features = false, features = ["streaming"] }
 serde_json = "1.0.154"
 rfd = "0.18.0"
-eframe = { version = "0.37.0", default-features = false, features = ["accesskit", "glow", "wayland", "x11"] }
-egui_kittest = { version = "0.37.0", features = ["eframe", "snapshot", "wgpu"] }
+eframe = { version = "0.38.0", default-features = false, features = ["accesskit", "glow", "wayland", "x11"] }
+egui_kittest = { version = "0.38.0", features = ["eframe", "snapshot", "wgpu"] }
 
 [[example]]
 name = "showcase"

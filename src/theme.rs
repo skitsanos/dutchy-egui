@@ -125,7 +125,9 @@ impl Theme {
         v.extreme_bg_color = p.background;
         v.text_edit_bg_color = Some(p.background);
         v.faint_bg_color = p.muted;
-        v.code_bg_color = p.muted;
+        v.code.bg_color = p.muted;
+        v.code.stroke = Stroke::NONE;
+        v.code.corner_radius = CornerRadius::ZERO;
         v.weak_text_color = Some(p.muted_foreground);
         v.hyperlink_color = p.primary;
         v.warn_fg_color = p.warning;

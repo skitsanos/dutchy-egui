@@ -137,7 +137,7 @@ impl TextureLoader for Loader {
                             .unwrap()
                             .as_ref()
                             .and_then(|result| result.as_ref().ok())
-                            .map_or(0, |image| image.pixels.len() * 4)
+                            .map_or(0, |image| image.pixels().len() * 4)
                     },
                     TextureHandle::byte_size,
                 )

@@ -2,7 +2,7 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-120F0C.svg)](LICENSE)
 [![Rust 1.95+](https://img.shields.io/badge/Rust-1.95%2B-F97415.svg)](Cargo.toml)
-[![egui 0.37](https://img.shields.io/badge/egui-0.37-2463EB.svg)](https://github.com/emilk/egui)
+[![egui 0.38](https://img.shields.io/badge/egui-0.38-2463EB.svg)](https://github.com/emilk/egui)
 [![Desktop and WebAssembly](https://img.shields.io/badge/targets-desktop%20%7C%20wasm32-0D9165.svg)](docs/getting-started.md)
 
 Sharp geometry, warm color and bold typography for native Rust applications.
@@ -66,7 +66,7 @@ fn content(ui: &mut egui::Ui, settings: &mut Settings) {
 }
 ```
 
-Requires Rust 1.95 or newer and egui 0.37.
+Requires Rust 1.95 or newer and egui 0.38.
 
 ## Showcase
 

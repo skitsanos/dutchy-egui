@@ -97,8 +97,9 @@ fn composite(image: &mut ColorImage, mask: &[f32], bounds: Bounds, color: Color3
         for x in bounds.left..bounds.right {
             let coverage = mask[(y - bounds.top) * bounds.width() + x - bounds.left];
             if coverage > 0.0 {
-                let index = y * image.size[0] + x;
-                image.pixels[index] = blend(image.pixels[index], color, coverage);
+                let index = y * image.width() + x;
+                let pixel = &mut image.pixels_mut()[index];
+                *pixel = blend(*pixel, color, coverage);
             }
         }
     }
