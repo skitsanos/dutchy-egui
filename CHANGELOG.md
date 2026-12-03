@@ -2,10 +2,20 @@
 
 ## Unreleased
 
-- **Breaking:** upgrade to egui 0.38. Hosts that name egui types through
-  `dutchy_egui::egui` or depend on egui directly move to 0.38 with it; the
-  minimum Rust version stays 1.95 (DS-140).
-- Visual: Markdown link underlines now sit directly under the text, and
+## 2.0.0 — 2026-12-03
+
+### Breaking changes
+
+- Upgrade to egui 0.38 (DS-140). Use the `dutchy_egui::egui` re-export or
+  upgrade your direct egui dependency to 0.38 so the types match. The minimum
+  Rust version stays 1.95.
+- Migrate direct `ColorImage` field access to `resolution()`, `pixels()`,
+  or `pixels_mut()`. Set the native inline-code background with
+  `Visuals::code.bg_color`.
+
+### Visual
+
+- Markdown link underlines now sit directly under the text, and
   inline code backgrounds end at the font instead of the line height, as egui
   0.38 measures text decorations from the font.
 - Keep egui 0.38's new inline-code style square and flat under every Dutchy

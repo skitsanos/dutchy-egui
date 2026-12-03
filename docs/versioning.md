@@ -1,12 +1,10 @@
 # Versioning policy
 
-Dutchy stays on 1.x and follows Semantic Versioning as Cargo applies it (see
-[SemVer compatibility](https://doc.rust-lang.org/cargo/reference/semver.html)).
-The promise starts with the first crates.io release, 1.1.0. The Git tags
-`v1.0.29` and `v1.0.30` come before it, so 1.1.0 can break code written
-against them; its changelog lists those changes under "Breaking changes" with a
-migration note. A Git dependency stays on its tag, so no host is upgraded by
-surprise.
+Dutchy follows [Cargo's Semantic Versioning rules](https://doc.rust-lang.org/cargo/reference/semver.html).
+The compatibility promise starts with the first crates.io release, 1.1.0.
+The Git tags `v1.0.29` and `v1.0.30` come before it, so 1.1.0 can break code
+written against them. Its changelog lists those changes under "Breaking
+changes" with a migration note. A Git dependency stays on its tag.
 
 ## What each number means
 
