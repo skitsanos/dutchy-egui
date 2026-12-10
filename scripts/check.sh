@@ -15,7 +15,6 @@ cargo check --locked --lib --no-default-features --target wasm32-unknown-unknown
 cargo check --locked --all-targets --no-default-features --features bundled-fonts
 cargo test --locked --no-default-features --features bundled-fonts --test rendering --test code_block
 cargo test --locked --no-default-features --features markdown --lib --test markdown --test markdown_links --test markdown_composition --test code_block
-CARGO_TARGET_DIR=target/msrv cargo +1.95.0 check --locked --lib --all-features
 cargo build --locked --examples --all-features
 cargo package --allow-dirty --locked --all-features
 python3 scripts/check_package.py

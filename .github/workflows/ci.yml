@@ -62,13 +62,8 @@ jobs:
               break
             fi
           done
-      - name: Rust toolchains
-        run: |
-          rustup update stable --no-self-update
-          rustup default stable
-          rustup component add rustfmt clippy
-          rustup target add wasm32-unknown-unknown
-          rustup toolchain install 1.95.0 --profile minimal
+      - name: Install repository Rust toolchain
+        run: rustup show
       - name: Install SemVer checker
         run: cargo install cargo-semver-checks --version 0.51.0 --locked
       - name: Tests, linters, feature matrix and crate archive
@@ -88,9 +83,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Stable library feature profiles
+      - name: Install repository Rust toolchain
+        run: rustup show
+      - name: Library feature profiles
         run: |
-          rustup update stable --no-self-update
-          rustup default stable
           cargo check --locked --lib --all-features
           cargo check --locked --lib --no-default-features

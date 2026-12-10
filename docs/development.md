@@ -75,10 +75,12 @@ separate from a main push.
 
 ## Automated qualification
 
-Install stable rustfmt and Clippy, the `wasm32-unknown-unknown` target,
-Rust 1.95.0 and the pinned SemVer checker:
+Run these commands from the repository root with rustup installed.
+`rust-toolchain.toml` selects Rust 1.100.1, rustfmt, Clippy and the
+`wasm32-unknown-unknown` target. CI uses the same toolchain.
 
 ```sh
+rustup show
 cargo install cargo-semver-checks --version 0.51.0 --locked
 ```
 

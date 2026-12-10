@@ -27,18 +27,20 @@ releases a year, so expect a Dutchy major about as often.
 | Dutchy | egui | MSRV |
 | --- | --- | --- |
 | 1.x | 0.37 | 1.95 |
-| 2.x | 0.38 | 1.95 |
+| 2.0.x | 0.38 | 1.95 |
+| 2.1.x | 0.38 | 1.100.1 |
 
 Hosts use `dutchy_egui::egui`, or depend on the same egui minor, so the types
-match. Each major that upgrades egui adds a row. Only the newest major gets
-fixes.
+match. The table records changes to egui and minimum Rust versions. Only the
+newest major gets fixes.
 
 ## Rust version
 
-`rust-version` follows egui's, which is 1.95 today. Raising it without an egui
-upgrade is a minor release and is noted in the changelog. Cargo's MSRV-aware
-resolver, the default for edition 2024 workspaces, keeps hosts on older
-compilers on the previous minor.
+Dutchy sets `rust-version` to the stable toolchain pinned in
+`rust-toolchain.toml` and runs the full CI gate on that version. A standalone
+increase is a minor release and is noted in the changelog. Cargo's MSRV-aware
+resolver, the default for edition 2024 workspaces, can select an earlier Dutchy
+release for hosts using an older compiler.
 
 ## Features
 

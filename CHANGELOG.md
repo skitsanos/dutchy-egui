@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Raise the minimum Rust version to 1.100.1 and use the same toolchain for
+  local development and CI (DS-142).
 - Update URL images and the DutchyAgent example to ehttp 0.8 while retaining
   the ring provider for native HTTPS (DS-141).
 - Update the examples' serde_json dependency to 1.0.157 for its security
