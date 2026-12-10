@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Update URL images and the DutchyAgent example to ehttp 0.8 while retaining
+  the ring provider for native HTTPS (DS-141).
+- Update the examples' serde_json dependency to 1.0.157 for its security
+  fixes and refresh the yanked Serde lockfile entries (DS-141).
+
 ## 2.0.0 — 2026-12-03
 
 ### Breaking changes
