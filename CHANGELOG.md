@@ -2,8 +2,16 @@
 
 ## Unreleased
 
+## 2.1.0 — 2026-12-10
+
+### Breaking changes
+
 - Raise the minimum Rust version to 1.100.1 and use the same toolchain for
-  local development and CI (DS-142).
+  local development and CI (DS-142). Update your Rust toolchain or use
+  Dutchy 2.0 with an older compiler.
+
+### Dependencies
+
 - Update URL images and the DutchyAgent example to ehttp 0.8 while retaining
   the ring provider for native HTTPS (DS-141).
 - Update the examples' serde_json dependency to 1.0.157 for its security
