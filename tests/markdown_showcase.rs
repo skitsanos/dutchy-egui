@@ -111,3 +111,29 @@ fn showcase_reports_links_demotes_headings_and_follows_source_edits() {
     );
     harness.get_by_label("Fresh text.");
 }
+
+#[test]
+fn editor_page_updates_host_and_resets_sample() {
+    let mut h = showcase();
+    h.get_by_role_and_label(Role::ListBoxOption, "Markdown Editor")
+        .click();
+    h.run();
+    assert_eq!(h.state().page, gallery::Page::MarkdownEditor);
+    let initial = h.state().markdown_editor.source.clone();
+    h.get_by_label("Edit block 2").click();
+    h.run();
+    h.event(egui::Event::Text("edited".into()));
+    h.run();
+    assert!(h.state().markdown_editor.source.contains("edited"));
+    h.get_by_label("Done").click();
+    h.run();
+    h.get_by_label("Reset sample").click();
+    h.run();
+    assert_eq!(h.state().markdown_editor.source, initial);
+    h.check_accessibility();
+    std::fs::create_dir_all("target/visual-proof").unwrap();
+    h.render()
+        .unwrap()
+        .save("target/visual-proof/editor.png")
+        .unwrap();
+}

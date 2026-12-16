@@ -20,6 +20,8 @@ mod lists;
 mod loading;
 #[cfg(feature = "markdown")]
 mod markdown;
+#[cfg(feature = "markdown")]
+mod markdown_editor;
 pub(crate) mod media;
 mod menus;
 mod multi_select;
@@ -102,6 +104,8 @@ pub struct Showcase {
     pub tabular: tabular::TableState,
     #[cfg(feature = "markdown")]
     pub markdown: markdown::MarkdownState,
+    #[cfg(feature = "markdown")]
+    pub markdown_editor: markdown_editor::MarkdownEditorState,
     pub media: media::MediaState,
     pub uploads: uploads::UploadState,
     pub sketch: sketch::SketchState,
@@ -153,6 +157,8 @@ impl Default for Showcase {
             tabular: tabular::TableState::default(),
             #[cfg(feature = "markdown")]
             markdown: markdown::MarkdownState::default(),
+            #[cfg(feature = "markdown")]
+            markdown_editor: markdown_editor::MarkdownEditorState::default(),
             media: media::MediaState::default(),
             uploads: uploads::UploadState::default(),
             sketch: sketch::SketchState::default(),
@@ -244,6 +250,10 @@ impl Showcase {
                             Page::Lightboxes => self.media.lightboxes(ui),
                             #[cfg(feature = "markdown")]
                             Page::Markdown => markdown::show(ui, &mut self.markdown),
+                            #[cfg(feature = "markdown")]
+                            Page::MarkdownEditor => {
+                                markdown_editor::show(ui, &mut self.markdown_editor)
+                            }
                             Page::FileUploads => self.uploads.show(ui),
                             Page::Scribble => self.sketch.show(ui),
                             Page::Buttons => components::buttons(ui, self),

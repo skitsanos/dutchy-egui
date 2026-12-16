@@ -226,10 +226,10 @@ fn showcase_page_groups_cover_every_page_once_in_sorted_order() {
         names.windows(2).all(|pair| pair[0] < pair[1]),
         "component pages are sorted by display name: {names:?}"
     );
-    // Markdown contributes one page only when its parser feature is enabled.
+    // Markdown contributes viewer and editor pages only when its parser feature is enabled.
     assert_eq!(
         Page::all().count(),
-        55 + usize::from(cfg!(feature = "markdown"))
+        55 + 2 * usize::from(cfg!(feature = "markdown"))
     );
     for page in Page::all() {
         assert_eq!(Page::all().filter(|other| *other == page).count(), 1);

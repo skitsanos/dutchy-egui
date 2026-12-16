@@ -52,6 +52,8 @@ pub enum Page {
     Lists,
     #[cfg(feature = "markdown")]
     Markdown,
+    #[cfg(feature = "markdown")]
+    MarkdownEditor,
     FileUploads,
     Scribble,
     Buttons,
@@ -65,7 +67,7 @@ impl Page {
     pub(crate) const FOUNDATION: [Self; 3] = [Self::Overview, Self::Typography, Self::Tokens];
 
     /// Component pages follow, sorted by display name.
-    pub(crate) const COMPONENTS: [Self; 52 + cfg!(feature = "markdown") as usize] = [
+    pub(crate) const COMPONENTS: [Self; 52 + 2 * cfg!(feature = "markdown") as usize] = [
         Self::Accordions,
         Self::Activity,
         Self::Alerts,
@@ -96,6 +98,8 @@ impl Page {
         Self::Lists,
         #[cfg(feature = "markdown")]
         Self::Markdown,
+        #[cfg(feature = "markdown")]
+        Self::MarkdownEditor,
         Self::MediaCards,
         Self::Menus,
         Self::Modals,
@@ -180,6 +184,8 @@ impl Page {
             Self::Lists => "Lists",
             #[cfg(feature = "markdown")]
             Self::Markdown => "Markdown",
+            #[cfg(feature = "markdown")]
+            Self::MarkdownEditor => "Markdown Editor",
             Self::Buttons => "Buttons",
             Self::Badges => "Badges",
             Self::Motion => "Motion",

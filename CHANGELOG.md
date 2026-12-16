@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2.2.0 — 2026-12-16
+
+- Add the optional workspace companion `dutchy-markdown-editor` and a Markdown Editor Showcase page for block and source editing (DS-143). The companion is an unpublished prototype.
+
 ## 2.1.0 — 2026-12-10
 
 ### Breaking changes

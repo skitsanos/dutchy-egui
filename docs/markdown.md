@@ -103,3 +103,18 @@ row headers. Code blocks keep host highlighting optional: pass a
 `CodeHighlighter` that returns colored byte spans built with `CodeSpan::new`. Text selection spans one
 block at a time. Percent-encoded fragments must match the anchor text exactly.
 Nested tables inside lists wrap at the item width.
+
+## Editing Markdown
+
+The unpublished `dutchy-markdown-editor` workspace crate adds block editing
+without adding an editor to the base library's runtime dependencies. Run
+`cargo run --example showcase` and choose **Markdown Editor**, or run
+`cargo run -p dutchy-markdown-editor --example notebook`.
+
+Keep one `MarkdownEditor::new(document_id)` per document. Pass a mutable
+Markdown string to `editor.show(ui, &mut source)`. The host handles
+`changed` and requested `links`. The prototype never opens a link or
+persists a note. **Done** reparses the edited block structure. Use **Edit
+source** for cross-block edits and reference definitions. Selection and undo
+are local to an editing session. Multilingual hosts should supply fallback
+fonts for glyphs absent from the bundled faces.

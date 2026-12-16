@@ -1,6 +1,6 @@
 [package]
 name = "dutchy-egui"
-version = "2.1.0"
+version = "2.2.0"
 edition = "2024"
 rust-version = "1.100.1"
 description = "Dutchy Design System for egui: sharp geometry, warm colors, and bold typography"
@@ -32,6 +32,7 @@ image = { version = "0.25.10", optional = true, default-features = false }
 pulldown-cmark = { version = "0.13.6", optional = true, default-features = false }
 
 [dev-dependencies]
+dutchy-markdown-editor = { path = "crates/dutchy-markdown-editor" }
 ehttp = { version = "0.8.0", default-features = false, features = ["streaming", "rustls-ring"] }
 serde_json = "1.0.157"
 rfd = "0.18.0"
@@ -67,3 +68,7 @@ missing_docs = "warn"
 
 [lints.clippy]
 cognitive_complexity = "warn"
+
+[workspace]
+members = ["crates/dutchy-markdown-editor"]
+resolver = "3"
