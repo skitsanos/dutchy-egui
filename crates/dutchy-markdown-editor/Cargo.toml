@@ -7,10 +7,10 @@ license = "MIT"
 publish = false
 
 [dependencies]
-dutchy-egui = { path = "../..", version = "2.2.0", default-features = false, features = ["markdown"] }
+dutchy-egui = { path = "../..", version = "3.0.0", default-features = false, features = ["markdown"] }
 pulldown-cmark = { version = "0.13.6", default-features = false }
 
 [dev-dependencies]
-eframe = { version = "0.38.0", default-features = false, features = ["accesskit", "glow", "wayland", "x11"] }
-dutchy-egui = { path = "../..", version = "2.2.0" }
-egui_kittest = "0.38.0"
+eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "glow", "wayland", "x11"] }
+dutchy-egui = { path = "../..", version = "3.0.0" }
+egui_kittest = "0.38.1"

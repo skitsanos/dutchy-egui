@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 3.0.0 — 2026-12-18
+
+### Dependencies
+
+- Raise the minimum egui, eframe and egui_kittest versions to 0.38.1 across
+  the workspace and refresh compatible transitive dependencies (PRs #7–#9).
+  Dutchy treats every egui upgrade as a major release because it re-exports
+  egui. Hosts pinned to exactly 0.38.0 should update their pins or use
+  `dutchy_egui::egui`. The minimum Rust version remains 1.100.1.
+
 ## 2.2.0 — 2026-12-16
 
 - Add the optional workspace companion `dutchy-markdown-editor` and a Markdown Editor Showcase page for block and source editing (DS-143). The companion is an unpublished prototype.

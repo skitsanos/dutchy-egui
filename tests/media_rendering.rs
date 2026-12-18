@@ -148,6 +148,11 @@ fn harness(theme: Theme, scale: f32, size: [f32; 2], viewer: bool) -> Harness<'s
             State::default(),
         )
 }
+
+// At 1× the 5:8 portrait needs whole-pixel edges. A 900-point viewport
+// puts its right edge on a sampling boundary that varies between GPUs.
+const MATRIX_1X: [f32; 2] = [891.0, 1800.0];
+
 #[test]
 fn image_gallery_and_viewer_surfaces_render_across_themes_and_scales() {
     let mut results = SnapshotResults::new();
@@ -157,7 +162,12 @@ fn image_gallery_and_viewer_surfaces_render_across_themes_and_scales() {
         (Accent::Purple, Mode::Light, 2.0, "purple-2x"),
     ] {
         let theme = Theme::new(accent, mode).with_reduced_motion(true);
-        let mut h = harness(theme, scale, [900.0, 1800.0], false);
+        let size = if scale == 1.0 {
+            MATRIX_1X
+        } else {
+            [900.0, 1800.0]
+        };
+        let mut h = harness(theme, scale, size, false);
         h.run_steps(5);
         h.get_by_label("Expand Square cover").focus();
         h.run_steps(3);
@@ -177,7 +187,7 @@ fn expand_control_has_flat_hover_feedback_and_a_stable_target() {
     let mut h = harness(
         Theme::default().with_reduced_motion(true),
         1.0,
-        [900.0, 1800.0],
+        MATRIX_1X,
         false,
     );
     h.run_steps(4);

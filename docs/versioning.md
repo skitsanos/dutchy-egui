@@ -28,7 +28,8 @@ releases a year, so expect a Dutchy major about as often.
 | --- | --- | --- |
 | 1.x | 0.37 | 1.95 |
 | 2.0.x | 0.38 | 1.95 |
-| 2.1.x | 0.38 | 1.100.1 |
+| 2.1.x–2.2.x | 0.38 | 1.100.1 |
+| 3.0.x | 0.38.1 | 1.100.1 |
 
 Hosts use `dutchy_egui::egui`, or depend on the same egui minor, so the types
 match. The table records changes to egui and minimum Rust versions. Only the
