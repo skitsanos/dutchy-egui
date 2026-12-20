@@ -1,8 +1,12 @@
 //! Static typeface installation. Installation preserves existing host fonts.
 
+mod editable;
+
 use egui::{Context, FontDefinitions, FontFamily, FontId};
 
 use crate::tokens::{Family, Weight};
+
+pub use editable::layout_editable;
 
 /// Resolve a face, keeping distinct weights out of each other's fallback chain.
 pub fn font_id(family: Family, weight: Weight, size: f32) -> FontId {

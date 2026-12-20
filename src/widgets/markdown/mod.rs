@@ -51,6 +51,11 @@ pub struct MarkdownLink {
 }
 
 impl MarkdownLink {
+    /// Build a navigation request from a parsed Markdown link without opening it.
+    pub fn new(href: String, title: String, text: String) -> Self {
+        Self { href, title, text }
+    }
+
     /// Heading anchor for an in-document `#fragment` destination.
     pub fn fragment(&self) -> Option<&str> {
         self.href.strip_prefix('#')

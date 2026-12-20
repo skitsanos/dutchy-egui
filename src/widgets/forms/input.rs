@@ -1,5 +1,5 @@
-use super::style;
-use crate::{ControlSize, Family, Weight, fonts, tokens::control};
+use super::{editable, style};
+use crate::{ControlSize, tokens::control};
 use egui::{IdSalt, Response, TextBuffer, TextEdit, Ui, Widget, vec2};
 use std::borrow::Cow;
 
@@ -165,6 +165,14 @@ impl<'a> Input<'a> {
                     } else {
                         &mut *self.value
                     };
+                    let font = editable::font(self.size);
+                    let mut layouter = editable::layouter(
+                        font.clone(),
+                        editable::Shown {
+                            multiline: self.multiline,
+                            password: self.password,
+                        },
+                    );
                     let editor = if self.multiline {
                         TextEdit::multiline(buffer)
                     } else {
@@ -188,11 +196,8 @@ impl<'a> Input<'a> {
                         .desired_rows(self.rows)
                         .min_size(vec2(width, height))
                         .password(self.password)
-                        .font(fonts::font_id(
-                            Family::Body,
-                            Weight::Regular,
-                            self.size.text_size().points(),
-                        ))
+                        .font(font)
+                        .layouter(&mut layouter)
                         .hint_text(self.placeholder.into_owned())
                         .char_limit(self.limit.unwrap_or(usize::MAX))
                         .show(ui)

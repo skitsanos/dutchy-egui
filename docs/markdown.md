@@ -106,15 +106,91 @@ Nested tables inside lists wrap at the item width.
 
 ## Editing Markdown
 
-The unpublished `dutchy-markdown-editor` workspace crate adds block editing
+The unpublished `dutchy-markdown-editor` workspace crate adds continuous editing
 without adding an editor to the base library's runtime dependencies. Run
 `cargo run --example showcase` and choose **Markdown Editor**, or run
 `cargo run -p dutchy-markdown-editor --example notebook`.
 
+The [keyboard shortcut reference](https://github.com/skitsanos/dutchy-egui/blob/main/crates/dutchy-markdown-editor/SHORTCUTS.md)
+covers editing, navigation and list commands on macOS, Windows and Linux.
+The Showcase displays the same reference under **Keyboard shortcuts**.
+
 Keep one `MarkdownEditor::new(document_id)` per document. Pass a mutable
 Markdown string to `editor.show(ui, &mut source)`. The host handles
 `changed` and requested `links`. The prototype never opens a link or
-persists a note. **Done** reparses the edited block structure. Use **Edit
-source** for cross-block edits and reference definitions. Selection and undo
-are local to an editing session. Multilingual hosts should supply fallback
-fonts for glyphs absent from the bundled faces.
+persists a note. Type directly in the document and select across paragraphs.
+Inline markers appear near the caret. **Edit source** and **Live view**
+share the same selection and undo history. Replacing the document externally
+resets both.
+
+Use Command on macOS or Control elsewhere with B for bold, I for italic,
+E for inline code, or Enter to request the link at the caret. A modified
+click with the same modifier also reports a link. Clipboard operations use
+the selected Markdown source. Tables and images remain text.
+
+In live view, Enter continues bullet, numbered and task lists. A new task
+starts unchecked. Enter on an empty item moves up one level or exits a
+top-level list. Shift+Enter adds a line aligned with the item text without
+adding a marker or advancing the number. Enter on a continuation splits the
+item at the caret. The remaining text and children move to a sibling at
+the same level, and later siblings renumber. At the start of a continuation
+or on an empty one, Enter reuses the line for the new marker.
+The source uses a newline and indentation, which Markdown readers may render
+as a soft break. From a marker or an indented continuation line, Tab nests
+the whole item under its preceding sibling and Shift+Tab promotes it.
+Select text across items to move them in one undoable edit. Each selected
+item carries its continuation lines and children, even if the selection
+ends inside the item. Children of a selected parent move only once.
+Ending at the start of the next line excludes that item. If the selection
+extends into unrelated prose or any item cannot move a level, the
+document stays unchanged.
+
+Alt+Up and Alt+Down (Option+Up and Option+Down on macOS) swap the current
+item or selected siblings with the adjacent sibling. Children, continuation
+lines and the selection move together. Numbered items keep the list's
+starting number. A move stops at the list boundary or if the selection
+extends into another parent or list.
+
+When a selection spans multiple items, Enter replaces them with one
+empty item. This includes any children and continuation lines beyond
+the selection. The first item in document order sets the level and marker
+style, even for a backward selection. Tasks start unchecked. The caret
+lands after the marker, ready to type. A second Enter on the empty item
+promotes it or exits the list.
+
+Shift+Enter replaces the same range with a continuation on the previous
+sibling. The caret lands after the indentation, before any children that
+sibling already has. If the selection starts at the first child, the new
+line continues the parent. With no previous sibling or parent, Shift+Enter
+leaves the selection unchanged. Remaining siblings renumber automatically.
+
+Backspace and Delete remove the same items and descendants in one
+undoable edit. The caret moves to the start
+of the next surviving item's text when available. Selections within one
+item or across unrelated prose use ordinary text deletion.
+
+Copy and cut across multiple items include the full Markdown of each
+item, even children and continuation lines outside the highlight. Cut
+renumbers the remaining siblings. Pasting immediately after cutting
+restores the original nesting, even when the last child was removed.
+
+Paste a Markdown list over multiple selected items to replace their
+subtrees. The first destination item sets the indentation and ordered
+marker format. At the start of an item, a multi-item paste inserts before
+it. At the end, it inserts after its children. An empty item accepts the
+block in place. Plain text, mid-label pastes, single-item text selections
+and source view use ordinary text editing.
+
+Backspace before the first character of an item promotes it one level.
+At the top level, Backspace removes the marker and any checkbox, leaving
+the text in place. On a continuation line, Backspace at the start joins
+the previous line and forward Delete at the end joins the next one.
+Joining lines within an item leaves numbering alone. Joining another item
+keeps the first marker and task state and renumbers the remaining items.
+A blank separator prevents the merge. Click a task box or focus it and press Space to update its marker.
+Inserting, deleting or moving numbered items updates the Markdown for
+each affected list. Existing lists keep their starting number. New ordered
+sublists start at 1. Source mode leaves list syntax literal.
+
+The prototype parses the whole document for layout and targets short notes.
+Supply fallback fonts for glyphs absent from the bundled faces.

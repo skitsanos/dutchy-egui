@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Add `fonts::layout_editable`, which lays out text for an editable field
+  with one glyph for each ASCII character. Use it in a custom
+  `TextEdit::layouter`.
+- Fix the caret and the selection in `Input`, `Textarea`, `NumberInput`,
+  `DatePicker`, `TimePicker` and the controls built on them where the font
+  draws a ligature such as `->` (DS-157). Visual: those fields no longer draw
+  ligatures in a word that would form one. The Markdown editor companion uses
+  the same pass (DS-156).
+
 ## 3.0.0 — 2026-12-18
 
 ### Dependencies

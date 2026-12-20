@@ -50,6 +50,14 @@ or `fonts::install` on an existing Context. Host fonts/providers supply glyphs
 outside bundled coverage. With `default-features = false`, the host supplies
 proportional and monospace fonts and the library embeds no font bytes.
 
+The faces draw some character runs as one glyph: `->` in body text, `ffi` in
+headings, `!=` in the code face. Labels keep those ligatures. Dutchy's text
+fields shape such a word one character at a time, so the caret and the
+selection follow single characters. A host that gives `egui::TextEdit` its own
+layouter gets the same result from `fonts::layout_editable(ui, job)` in place
+of `Fonts::layout_job`. Ligatures that involve characters outside ASCII stay
+as the font shapes them.
+
 ## Features and showcase
 
 | Feature | Behavior |
