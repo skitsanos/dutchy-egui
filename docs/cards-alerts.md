@@ -106,7 +106,7 @@ hover. The web banner pattern is one uppercase line with an action filled in
 the on-fill color; the port keeps title, message and a secondary action as a
 recorded difference.
 
-Source-palette contrast limitations remain in [DS-003](issues/DS-003.md), including
+Source-palette contrast limitations remain in [DS-003](https://github.com/skitsanos/dutchy-egui/blob/main/docs/issues/DS-003.md), including
 white text on some brand/status fills. Native testing currently covers macOS
 accessibility and interaction, not a running screen reader.
 

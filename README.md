@@ -125,7 +125,7 @@ Supported scope and remaining limits for each group are recorded in the
 
 [Setup, themes and features](docs/getting-started.md) ·
 [Component guides](docs/index.md) · [Coverage](docs/coverage.md) ·
-[Development](docs/development.md) · [Changelog](CHANGELOG.md)
+[Development](https://github.com/skitsanos/dutchy-egui/blob/main/docs/development.md) · [Changelog](CHANGELOG.md)
 
 ## License
 

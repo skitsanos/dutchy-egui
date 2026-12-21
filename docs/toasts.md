@@ -83,7 +83,7 @@ supporting text. Existing sharp status symbols and close feedback are reused.
 Optional actions use native interaction, wrapped labels, shared small-control
 geometry, and surface-aware text/borders/focus. No gradients, radius, or blurred
 shadows are introduced. Source-palette contrast limits remain in
-[DS-003](issues/DS-003.md); applications can override semantic colors.
+[DS-003](https://github.com/skitsanos/dutchy-egui/blob/main/docs/issues/DS-003.md); applications can override semantic colors.
 
 Entry fades over the shared 300ms motion token; reduced motion makes it immediate.
 The fade advances by the queue's guarded clock delta, so a stalled or rewound

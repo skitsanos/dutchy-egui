@@ -3,7 +3,7 @@
 set -euo pipefail
 cargo fmt --all --check
 python3 scripts/check_api.py
-cargo semver-checks check-release --baseline-version 1.1.0 --all-features
+cargo semver-checks check-release --baseline-version 3.1.1 --all-features
 cargo test --locked --all-features
 cargo test --locked -p dutchy-markdown-editor --all-features
 cargo clippy --locked -p dutchy-markdown-editor --all-targets -- -D warnings
