@@ -3,7 +3,7 @@
 A review of expanded command trees found two active sibling rows, detached
 full-width children, and a child row slightly below its parent. These are input
 ownership and geometry problems; they do not require changing the entire menu
-metaphor. See [DS-074](issues/DS-074.md) and [DS-075](issues/DS-075.md).
+metaphor. See [DS-074](https://github.com/skitsanos/dutchy-egui/blob/main/docs/issues/DS-074.md) and [DS-075](https://github.com/skitsanos/dutchy-egui/blob/main/docs/issues/DS-075.md).
 
 ## Chosen desktop presentation
 

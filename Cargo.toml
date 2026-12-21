@@ -1,6 +1,6 @@
 [package]
 name = "dutchy-egui"
-version = "3.1.0"
+version = "3.1.1"
 edition = "2024"
 rust-version = "1.100.1"
 description = "Dutchy Design System for egui: sharp geometry, warm colors, and bold typography"
@@ -9,13 +9,15 @@ repository = "https://github.com/skitsanos/dutchy-egui"
 readme = "README.md"
 keywords = ["egui", "gui", "design-system", "widgets", "theme"]
 categories = ["gui"]
-# Tests, image baselines and examples stay in the repository (GitHub); the
-# package carries the library, fonts and licence notices, and docs.
+# The package carries what a host developer uses: the library, the fonts with
+# their licence notices and the script that derives them, and the user guides.
+# Tests, examples, images, the Issues Ledger and contributor files stay in the
+# repository (GitHub). `/docs/*.md` matches only the guides directly in docs/.
 include = [
-    "/src/**", "/assets/**", "/docs/**",
-    "/scripts/prepare_fonts.py", "/.clippy.toml", "/AGENTS.md", "/README.md",
+    "/src/**", "/assets/**", "/docs/*.md",
+    "/scripts/prepare_fonts.py", "/README.md",
     "/LICENSE", "/THIRD_PARTY.md", "/CHANGELOG.md", "/Cargo.lock",
-    "!/docs/feat/**", "!/**/.env", "!/**/.env.*",
+    "!/docs/development.md", "!/**/.env", "!/**/.env.*",
 ]
 
 [features]

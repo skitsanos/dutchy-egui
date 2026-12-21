@@ -63,9 +63,12 @@ Every main push advances the version and updates Cargo.lock and CHANGELOG.md.
 Never push without authorization. Before delivery, run checks, generate and
 inspect the actual crate, verify its sources and bundled license notices, and
 ensure tests, image baselines, examples, video work and storyboard outputs are
-excluded: the package carries the library, fonts with their licence notices and
-docs. Explicit includes override gitignore, so keep package patterns
-root-anchored. A failed gate stops delivery; commit and push are separate steps.
+excluded. The package carries what a host developer uses: the library, fonts
+with their licence notices and the script that derives them, and the user
+guides directly in `docs/`. The Issues Ledger, images, this guide, AGENTS.md
+and lint configuration stay in the repository. A packaged file links to them
+with a full repository URL. Explicit includes override gitignore, so keep
+package patterns root-anchored. A failed gate stops delivery; commit and push are separate steps.
 
 After pushing, inspect and clean generated repository outputs, obsolete clean
 worktrees and metadata, and unused merged branches. Preserve the active
@@ -87,11 +90,12 @@ cargo install cargo-semver-checks --version 0.51.0 --locked
 Then run `bash scripts/check.sh`. It runs the required gates,
 partial-feature profiles, the native example build and the actual crate
 inspection. The SemVer gate runs
-`cargo semver-checks check-release --baseline-version 1.1.0 --all-features`
+`cargo semver-checks check-release --baseline-version 3.1.1 --all-features`
 against the published crates.io baseline, enabling all features on both versions.
 It fails the script on SemVer violations or comparison/build errors; it
-does not use a Git tag or silently select a newer registry release. Update the
-baseline deliberately when adopting a later published compatibility floor.
+does not use a Git tag or silently select a newer registry release. Keep the
+baseline in the same major as the package: across a major change the tool
+skips every lint. Move it to the first published release of each new major.
 Keep the tool pin in CI and this install command aligned when upgrading it.
 
 `python3 scripts/check_api.py` fails when a public enum, or a

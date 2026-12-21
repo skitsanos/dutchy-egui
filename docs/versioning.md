@@ -54,7 +54,7 @@ the defaults, is a major release. The current features are `bundled-fonts` and
 Dutchy is a design system, so pixels change between releases:
 
 - A correction that brings a widget closer to the reference or fixes its layout,
-  such as [DS-104](issues/DS-104.md), is a patch.
+  such as [DS-104](https://github.com/skitsanos/dutchy-egui/blob/main/docs/issues/DS-104.md), is a patch.
 - A deliberate change to token values, default sizes or default variants is a
   minor release, with a "Visual" note in the changelog. It can move host
   layouts without stopping them compiling.
@@ -110,10 +110,12 @@ Within a major:
 - A release with breaking changes starts its changelog section with "Breaking
   changes" and a short migration note.
 - CI runs `cargo-semver-checks` with all features against the published
-  crates.io 1.1.0 baseline. The baseline is explicit, not a floating latest
-  version; advance it deliberately when adopting a newer compatibility floor.
+  crates.io 3.1.1 baseline. The baseline is explicit, not a floating latest
+  version. It must be in the current major, because the tool skips its lints
+  across a major change; move it when the first release of a new major is
+  published.
   The check catches accidental breaks in Dutchy's own API, not egui upgrades,
   which remain a manual call. The local command is part of `scripts/check.sh`;
-  see [development](development.md) for the tool installation.
+  see [development](https://github.com/skitsanos/dutchy-egui/blob/main/docs/development.md) for the tool installation.
 - Publishing to crates.io is a separate, authorized step after the quality
   gate.

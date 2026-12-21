@@ -35,8 +35,8 @@ client from TreeView, List, SplitPane, StatusBar and Avatar.
 
 ## Project
 
-[Development](development.md), the [versioning policy](versioning.md),
+[Development](https://github.com/skitsanos/dutchy-egui/blob/main/docs/development.md), the [versioning policy](versioning.md),
 [reference decisions](reference.md), the
 [menu interaction decisions](menu-interaction-decisions.md), the
-[roadmap](component-roadmap.md) and the [Issues Ledger](issues/). Release
+[roadmap](component-roadmap.md) and the [Issues Ledger](https://github.com/skitsanos/dutchy-egui/tree/main/docs/issues). Release
 history is in [CHANGELOG.md](../CHANGELOG.md).

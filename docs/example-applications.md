@@ -58,7 +58,7 @@ The smallest complete application and the tutorial companion to
 - **State.** An in-memory keyed store owned by the application, with optional
   import and export through the existing `rfd` dialog.
 - **Limits.** No synchronisation, recurring tasks, reminders or notifications.
-- **As built** ([DS-077](issues/DS-077.md)). Rows are the keyboard anchor:
+- **As built** ([DS-077](https://github.com/skitsanos/dutchy-egui/blob/main/docs/issues/DS-077.md)). Rows are the keyboard anchor:
   Up/Down, Home and End move between rows, a pointer click focuses a row and a
   double-click edits it, while the Checkbox keeps its own activation. The
   viewport reveals the focused task when focus arrives or the task moves after
@@ -119,7 +119,7 @@ and workbench milestones, so it follows them.
   TreeView inside a SplitPane is the sidebar; no separate component is needed.
 - **Limits.** No network, mail protocols, HTML mail, attachment contents or
   persistence.
-- **Sketch** ([DS-116](issues/DS-116.md)). `cargo run --example dutchy_mail
+- **Sketch** ([DS-116](https://github.com/skitsanos/dutchy-egui/blob/main/docs/issues/DS-116.md)). `cargo run --example dutchy_mail
   --all-features` shows 2,400 generated messages in nested SplitPanes with a
   folder TreeView, Avatar rows, a Markdown reader, Toolbar, SearchInput with
   ranked [fuzzy matching](fuzzy-search.md) and marked glyphs, a compose Modal,

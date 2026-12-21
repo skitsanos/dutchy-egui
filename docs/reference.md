@@ -48,9 +48,9 @@ colors and accents retain their source values. This completes a documented
 theme whose runtime overrides are absent from the current web stylesheet.
 
 White text on primary/status fills follows the source by decision
-([DS-003](issues/DS-003.md)); several combinations have limited contrast.
+([DS-003](https://github.com/skitsanos/dutchy-egui/blob/main/docs/issues/DS-003.md)); several combinations have limited contrast.
 Status and accent text on neutral surfaces keeps the source colors as well
-([DS-027](issues/DS-027.md)). Palette fields are public so applications can
+([DS-027](https://github.com/skitsanos/dutchy-egui/blob/main/docs/issues/DS-027.md)). Palette fields are public so applications can
 choose appropriate accessible text/fill pairs, including `on_primary` and
 `on_status`, and `TextColor::Custom` sets an explicit color on any text the
 host renders.

@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 3.1.1 — 2026-12-21
+
+No library change. Replaces 3.1.0, which is yanked.
+
+- Publish only what a host developer uses: the library, fonts with their
+  licence notices, and the user guides. The Issues Ledger, README images,
+  the development guide, AGENTS.md and lint configuration stay in the
+  repository (DS-159). The archive drops from 510 to 348 files.
+- Compare the SemVer gate against a published 3.x release instead of 1.1.0,
+  so it checks changes within 3.x (DS-158).
+
 ## 3.1.0 — 2026-12-21
 
 ### Added

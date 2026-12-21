@@ -15,8 +15,10 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIRS = {"src", "assets", "docs"}
 UPLOAD_LIMIT = 10_000_000  # crates.io rejects larger archives
 ROOT_FILES = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json",
-              ".clippy.toml", "AGENTS.md", "README.md", "LICENSE", "THIRD_PARTY.md",
-              "CHANGELOG.md", "scripts/prepare_fonts.py"}
+              "README.md", "LICENSE", "THIRD_PARTY.md", "CHANGELOG.md",
+              "scripts/prepare_fonts.py"}
+# Contributor files stay in the repository: docs/ ships only its user guides.
+CONTRIBUTOR_DOCS = {"docs/development.md"}
 GENERATED = {"Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json"}
 DIFFERENCES = (".diff.png", ".new.png", ".old.png")
 
@@ -24,10 +26,15 @@ DIFFERENCES = (".diff.png", ".new.png", ".old.png")
 def approved(path):
     parts = PurePosixPath(path).parts
     return (parts and (parts[0] in SOURCE_DIRS or path in ROOT_FILES)
-            and parts[:2] != ("docs", "feat")
+            and (parts[0] != "docs" or guide(path, parts))
             and not any(part == ".env" or part.startswith(".env.") for part in parts)
             and not path.endswith(DIFFERENCES)
             and not any(part in {"..", "target", ".git", ".idea", ".claude", "storyboard"} for part in parts))
+
+
+def guide(path, parts):
+    """A user guide: a Markdown file directly in docs/, not the ledger or images."""
+    return len(parts) == 2 and path.endswith(".md") and path not in CONTRIBUTOR_DOCS
 
 
 def read_archive(path, prefix):
