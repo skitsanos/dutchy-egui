@@ -2,6 +2,50 @@
 
 ## Unreleased
 
+## 3.1.0 — 2026-12-21
+
+### Added
+
+- `fonts::layout_editable` lays out text for an editable field with one glyph
+  for each ASCII character. Use it in a custom `TextEdit::layouter`.
+- `MarkdownLink::new` builds a navigation request from a parsed link without
+  opening it.
+
+### Fixed
+
+- The caret and the selection in `Input`, `Textarea`, `NumberInput`,
+  `DatePicker`, `TimePicker` and the controls built on them follow single
+  characters where the font draws a ligature such as `->` (DS-157).
+
+### Visual
+
+- Text fields no longer draw a ligature in a word that would form one. Labels
+  and code blocks keep their ligatures.
+
+### Markdown editor companion
+
+The unpublished `dutchy-markdown-editor` prototype now requires Dutchy 3.1.
+
+- Replace block editing with one continuous document. Live view and source
+  view share the selection and the undo history.
+- Add list editing: Enter continues an item, Tab and Shift+Tab change its
+  level, Alt+Up and Alt+Down move it, and a selection across items is cut,
+  pasted, deleted or replaced as whole items. Numbered lists renumber.
+- Add a keyboard shortcut reference, shown in the Showcase.
+- Keep the last projection between frames instead of parsing the document
+  every frame (DS-150). Typing still parses the whole document.
+- Fix a task box click moving the caret into the hidden marker (DS-145),
+  Italic removing Bold and both stranding delimiters over several spans
+  (DS-146, DS-155), setext headings that start with `#` losing characters
+  (DS-147), and a selection colouring ligatures as one glyph (DS-156).
+- Fix list edits: items that change level or are pasted adopt the marker of
+  the list they join (DS-148), Enter over a selection keeps the marker
+  (DS-149), a split under a wider number keeps its children (DS-153), and
+  promoting a tab-indented item after a nested list no longer panics (DS-154).
+- Known issue: a background accessibility click to the right of the last line
+  can abort the app when the text ends with a newline (DS-144, upstream
+  AccessKit).
+
 ## 3.0.0 — 2026-12-18
 
 ### Dependencies

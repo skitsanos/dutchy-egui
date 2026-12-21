@@ -120,13 +120,12 @@ fn editor_page_updates_host_and_resets_sample() {
     h.run();
     assert_eq!(h.state().page, gallery::Page::MarkdownEditor);
     let initial = h.state().markdown_editor.source.clone();
-    h.get_by_label("Edit block 2").click();
+    h.get_by_role_and_label(Role::MultilineTextInput, "Markdown")
+        .focus();
     h.run();
     h.event(egui::Event::Text("edited".into()));
     h.run();
     assert!(h.state().markdown_editor.source.contains("edited"));
-    h.get_by_label("Done").click();
-    h.run();
     h.get_by_label("Reset sample").click();
     h.run();
     assert_eq!(h.state().markdown_editor.source, initial);
@@ -136,4 +135,123 @@ fn editor_page_updates_host_and_resets_sample() {
         .unwrap()
         .save("target/visual-proof/editor.png")
         .unwrap();
+}
+
+#[test]
+fn editor_reveals_only_the_active_span_across_themes() {
+    for (mode, scale) in [
+        (dutchy_egui::Mode::Light, 1.0),
+        (dutchy_egui::Mode::Dark, 2.0),
+    ] {
+        let mut h = Harness::builder()
+            .with_size([980.0, 780.0])
+            .with_pixels_per_point(scale)
+            .build_eframe(move |cc| {
+                let mut host = gallery::Showcase {
+                    reduced_motion: true,
+                    page: gallery::Page::MarkdownEditor,
+                    mode,
+                    ..Default::default()
+                };
+                common::install(&cc.egui_ctx, host.theme());
+                host.markdown_editor.source = "**First** and *second*".into();
+                host
+            });
+        h.run();
+        let displayed = |h: &Harness<'_, gallery::Showcase>| {
+            common::galleys(&h.output().shapes)
+                .into_iter()
+                .find(|g| g.text().contains("First"))
+                .unwrap()
+                .text()
+                .replace('\u{2060}', "")
+        };
+        assert_eq!(displayed(&h), "First and second");
+        h.get_by_role_and_label(Role::MultilineTextInput, "Markdown")
+            .focus();
+        h.run();
+        h.key_press(egui::Key::ArrowRight);
+        h.run();
+        assert_eq!(displayed(&h), "**First** and second");
+        h.get_by_label("Edit source").click();
+        h.run();
+        assert_eq!(displayed(&h), "**First** and *second*");
+        h.check_accessibility();
+    }
+}
+
+#[test]
+fn nested_tasks_render_and_update_the_showcase_document() {
+    for (mode, scale) in [
+        (dutchy_egui::Mode::Light, 1.0),
+        (dutchy_egui::Mode::Dark, 1.5),
+    ] {
+        let mut h = Harness::builder()
+            .with_size([1100.0, 1100.0])
+            .with_pixels_per_point(scale)
+            .with_render_cursor(false)
+            .build_eframe(move |cc| {
+                let host = gallery::Showcase {
+                    reduced_motion: true,
+                    page: gallery::Page::MarkdownEditor,
+                    mode,
+                    ..Default::default()
+                };
+                common::install(&cc.egui_ctx, host.theme());
+                host
+            });
+        h.run();
+        let name = "Listen for the bicycle bells.";
+        let task = h.get_by_role_and_label(Role::CheckBox, name);
+        let rect = task.rect();
+        let parent = h
+            .get_by_role_and_label(Role::CheckBox, "Record the evening crossing.")
+            .rect();
+        assert!(rect.left() >= parent.right());
+        let before = h.render().unwrap();
+        h.get_by_role_and_label(Role::CheckBox, name).click();
+        h.run();
+        let after = h.render().unwrap();
+        let x = ((rect.left() + rect.width() * 0.25) * scale) as u32;
+        let y = ((rect.top() + rect.height() * 0.25) * scale) as u32;
+        assert_ne!(before.get_pixel(x, y), after.get_pixel(x, y));
+        assert!(
+            h.state()
+                .markdown_editor
+                .source
+                .contains("    - [x] Listen for the bicycle bells.")
+        );
+        assert!(
+            h.state()
+                .markdown_editor
+                .source
+                .contains("- [ ] Record the evening crossing.")
+        );
+        h.check_accessibility();
+    }
+}
+
+#[test]
+fn editor_shortcuts_are_discoverable_without_changing_the_note() {
+    let mut h = showcase();
+    h.get_by_role_and_label(Role::ListBoxOption, "Markdown Editor")
+        .click();
+    h.run();
+    let source = h.state().markdown_editor.source.clone();
+    h.get_by_role_and_label(Role::Button, "Keyboard shortcuts")
+        .focus();
+    h.run();
+    h.key_press(egui::Key::Enter);
+    h.run();
+    h.get_by_role_and_label(Role::Document, "Editor shortcut reference");
+    h.get_by_role_and_label(Role::Heading, "Live lists");
+    h.check_accessibility();
+    h.get_by_role_and_label(Role::Button, "Keyboard shortcuts")
+        .click();
+    h.run();
+    assert!(
+        h.query_by_role_and_label(Role::Document, "Editor shortcut reference")
+            .is_none()
+    );
+    assert_eq!(h.state().markdown_editor.source, source);
 }

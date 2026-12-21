@@ -1,8 +1,7 @@
-use super::{style, typed};
+use super::{editable, style, typed};
 use crate::{
-    ControlSize, Family, Weight,
+    ControlSize,
     calendar::{Time, TimeSegment},
-    fonts,
     widgets::navigation::{Axis, lock_arrows},
 };
 use egui::{Align, Id, IdSalt, Key, Layout, Modifiers, Response, TextEdit, Ui, Widget, vec2};
@@ -132,17 +131,16 @@ impl Widget for TimePicker<'_> {
                     ui.disable();
                 }
                 let frame = style::frame(ui, self.size);
+                let font = editable::font(self.size);
+                let mut layouter = editable::layouter(font.clone(), editable::Shown::default());
                 let response = TextEdit::singleline(&mut text)
                     .id(id)
                     .frame(frame)
                     .align(egui::Align2::LEFT_CENTER)
                     .desired_width(width)
                     .min_size(vec2(width, height))
-                    .font(fonts::font_id(
-                        Family::Body,
-                        Weight::Regular,
-                        self.size.text_size().points(),
-                    ))
+                    .font(font)
+                    .layouter(&mut layouter)
                     .hint_text(hint)
                     .show(ui)
                     .response

@@ -6,11 +6,14 @@ rust-version = "1.100.1"
 license = "MIT"
 publish = false
 
+[lints]
+workspace = true
+
 [dependencies]
-dutchy-egui = { path = "../..", version = "3.0.0", default-features = false, features = ["markdown"] }
+dutchy-egui = { path = "../..", version = "3.1.0", default-features = false, features = ["markdown"] }
 pulldown-cmark = { version = "0.13.6", default-features = false }
 
 [dev-dependencies]
 eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "glow", "wayland", "x11"] }
-dutchy-egui = { path = "../..", version = "3.0.0" }
+dutchy-egui = { path = "../..", version = "3.1.0" }
 egui_kittest = "0.38.1"

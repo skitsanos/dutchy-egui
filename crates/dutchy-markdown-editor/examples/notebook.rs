@@ -1,3 +1,4 @@
+//! A sandbox window for trying the Markdown editor with real input.
 use dutchy_egui::{Theme, egui};
 use dutchy_markdown_editor::MarkdownEditor;
 

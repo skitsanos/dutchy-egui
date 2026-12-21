@@ -1,11 +1,10 @@
 use super::{
     calendar_grid::{self, Bounds, Outcome},
-    style, typed,
+    editable, style, typed,
 };
 use crate::{
-    ControlSize, Family, Theme, Weight,
+    ControlSize, Theme,
     calendar::{Date, DateSegment},
-    fonts,
     interaction::paint_focus_inside,
     tokens::{border, control, space},
     widgets::navigation::{Axis, lock_arrows},
@@ -164,17 +163,16 @@ impl<'a> DatePicker<'a> {
         editor_ui.visuals_mut().override_text_color = None;
         // egui's single-line editor is at least `interact_size.y` tall; match the slot.
         editor_ui.spacing_mut().interact_size.y = rect.height();
+        let font = editable::font(self.size);
+        let mut layouter = editable::layouter(font.clone(), editable::Shown::default());
         let response = TextEdit::singleline(&mut text)
             .id(id)
             .frame(Frame::NONE.inner_margin(Margin::symmetric(space::MD as i8, 0)))
             .desired_width(rect.width() - 2.0 * space::MD)
             .min_size(rect.size())
             .align(Align2::LEFT_CENTER)
-            .font(fonts::font_id(
-                Family::Body,
-                Weight::Regular,
-                self.size.text_size().points(),
-            ))
+            .font(font)
+            .layouter(&mut layouter)
             .hint_text("YYYY-MM-DD")
             .show(&mut editor_ui)
             .response

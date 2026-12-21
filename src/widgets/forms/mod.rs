@@ -4,6 +4,7 @@ mod calendar_grid;
 mod checkbox;
 mod color_picker;
 mod date;
+mod editable;
 mod field;
 mod inline_edit;
 mod input;
