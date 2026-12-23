@@ -115,9 +115,8 @@ on crates.io, the registry comparison cannot pass. Update `BASELINE` in
 Keep the tool pin in CI and this install command aligned when upgrading it;
 Renovate updates both in one pull request.
 
-`python3 scripts/check_api.py` fails when a public enum, or a
-struct with only public fields, is neither `#[non_exhaustive]` nor kept
-exhaustive by the [versioning policy](versioning.md).
+Clippy fails when a public enum, or a struct with only public fields, is neither
+`#[non_exhaustive]` nor kept exhaustive by the [versioning policy](versioning.md).
 `python3 scripts/check_package.py [archive.crate]` also audits an existing
 archive for approved paths, matching source bytes, licences, packaged links
 and the crates.io upload limit. Tests and examples run from a repository

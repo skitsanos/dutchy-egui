@@ -2,6 +2,10 @@ use crate::tokens::table as geometry;
 use egui::Response;
 /// Host-selected single-column sorting direction.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[expect(
+    clippy::exhaustive_enums,
+    reason = "hosts sort their own rows by matching it"
+)]
 pub enum TableSortDirection {
     /// Smaller/earlier values first.
     Ascending,
@@ -10,6 +14,7 @@ pub enum TableSortDirection {
 }
 /// Requested/applied sort. The host compares typed values and orders records.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[expect(clippy::exhaustive_structs, reason = "a small pair that hosts build")]
 pub struct TableSort<C> {
     /// Host column key.
     pub column: C,
@@ -55,6 +60,7 @@ impl TableDensity {
 }
 /// Selection request for one current-view row; the host accepts or rejects it.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[expect(clippy::exhaustive_structs, reason = "a small pair that hosts build")]
 pub struct TableSelection<K> {
     /// Stable row key.
     pub key: K,

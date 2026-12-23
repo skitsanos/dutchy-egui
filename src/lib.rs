@@ -3,6 +3,10 @@
 //! Install the theme and bundled typefaces once, then compose normal egui UIs
 //! with Dutchy widgets. Applications own their state.
 
+// Public types must be able to grow in a minor release. Exceptions carry an
+// `#[expect]` and a row in docs/versioning.md.
+#![warn(clippy::exhaustive_enums, clippy::exhaustive_structs)]
+
 pub use egui;
 
 pub mod calendar;

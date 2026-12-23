@@ -89,9 +89,10 @@ These types stay exhaustive:
 | `AccordionState` | Single or multiple expansion, held and matched by hosts. |
 | `TableSort`, `TableSelection` | Small pairs that hosts build; sorting by several columns would be a new type. |
 
-`scripts/check_api.py` runs in the quality gate. It fails when a public enum, or
-a struct with only public fields, is neither marked nor in this table, and when
-an entry in this table is missing or marked.
+`src/lib.rs` turns on Clippy's `exhaustive_enums` and `exhaustive_structs` lints,
+so the quality gate fails on a type that is not marked. The types in this table
+carry an `#[expect]` with the reason; the gate also fails when one of them gets
+marked and no longer needs it. Keep the table and the attributes in step.
 
 Within a major:
 

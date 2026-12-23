@@ -18,6 +18,7 @@ use std::borrow::Cow;
 
 /// Toolbar's layout and arrow-key navigation axis.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums, reason = "a complete set")]
 pub enum ToolbarOrientation {
     /// Left/Right navigation, with horizontal scrolling or optional wrapping.
     #[default]

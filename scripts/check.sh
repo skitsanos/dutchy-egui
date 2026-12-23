@@ -2,7 +2,6 @@
 # Install the tools listed in docs/development.md before running this gate.
 set -euo pipefail
 cargo fmt --all --check
-python3 scripts/check_api.py
 python3 -B scripts/test_semver.py
 python3 scripts/check_semver.py
 cargo test --locked --all-features

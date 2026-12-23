@@ -6,6 +6,9 @@ No library change.
 
 - The docs.rs reference now covers all features, including the `url-images`
   and `png-export` APIs.
+- Clippy's built-in lints replace a Python script in checking that public types
+  can grow in a minor release.
+- CI checks API compatibility with cargo-semver-checks 0.52.0.
 
 ## 3.1.4 — 2026-12-23
 

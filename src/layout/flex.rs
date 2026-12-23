@@ -3,6 +3,7 @@ use egui::{Align, IdSalt, InnerResponse, Layout, Ui, UiBuilder};
 
 /// Native main-axis direction.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums, reason = "a complete set")]
 pub enum FlexDirection {
     /// Left to right.
     Row,

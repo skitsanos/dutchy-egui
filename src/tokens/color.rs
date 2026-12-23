@@ -52,6 +52,10 @@ impl Accent {
 
 /// Neutral color scheme.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[expect(
+    clippy::exhaustive_enums,
+    reason = "a new mode would be a major design change"
+)]
 pub enum Mode {
     /// Current web implementation's warm neutrals.
     #[default]

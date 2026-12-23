@@ -6,6 +6,7 @@ use std::fmt;
 
 /// Day of the week; the pickers start weeks on Monday.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[expect(clippy::exhaustive_enums, reason = "a complete set")]
 pub enum Weekday {
     /// First column of the calendar grid.
     Monday,
@@ -69,6 +70,7 @@ impl Weekday {
 
 /// Segment of an ISO date, for caret-based stepping.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums, reason = "a complete set")]
 pub enum DateSegment {
     /// `YYYY`.
     Year,

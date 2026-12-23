@@ -1,5 +1,6 @@
 /// Host-owned expansion state. Unknown/temporarily hidden keys are retained.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums, reason = "hosts hold and match it")]
 pub enum AccordionState<T> {
     /// At most one open item; `None` closes all items.
     Single(Option<T>),

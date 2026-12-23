@@ -7,6 +7,7 @@ use std::borrow::Cow;
 
 /// Change direction, independent of whether that change is desirable.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums, reason = "a complete set")]
 pub enum TrendDirection {
     /// Increasing metric.
     Up,
@@ -29,6 +30,7 @@ impl TrendDirection {
 
 /// Application-supplied interpretation; no numeric signs are inferred.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[expect(clippy::exhaustive_enums, reason = "a complete set")]
 pub enum TrendSentiment {
     /// Desirable change.
     Positive,
