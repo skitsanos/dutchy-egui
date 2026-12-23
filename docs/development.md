@@ -96,7 +96,7 @@ Run these commands from the repository root with rustup installed.
 
 ```sh
 rustup show
-cargo install cargo-semver-checks --version 0.51.0 --locked
+cargo install cargo-semver-checks --version 0.52.0 --locked
 ```
 
 Then run `bash scripts/check.sh`. It runs the required gates,
