@@ -257,6 +257,6 @@ as a scroll anchor. The editor distributes small height
 corrections across unmeasured groups to keep the scroll thumb steady.
 The range can still change after edits, reflow or full measurement.
 Painting includes one extra row at each edge. See the
-[editor benchmark](../crates/dutchy-markdown-editor/README.md#large-documents)
+[editor benchmark](https://github.com/skitsanos/dutchy-egui/blob/main/crates/dutchy-markdown-editor/README.md#large-documents)
 for the workload and how to measure it.
 Supply fallback fonts for glyphs absent from the bundled faces.
