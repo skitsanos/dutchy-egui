@@ -20,6 +20,9 @@ include = [
     "!/docs/development.md", "!/**/.env", "!/**/.env.*",
 ]
 
+[package.metadata.docs.rs]
+all-features = true
+
 [features]
 default = ["bundled-fonts", "markdown"]
 bundled-fonts = []

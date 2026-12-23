@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+No library change.
+
+- The docs.rs reference now covers all features, including the `url-images`
+  and `png-export` APIs.
+
 ## 3.1.4 — 2026-12-23
 
 No library change.
