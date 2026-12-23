@@ -16,6 +16,24 @@ pub(crate) struct Cut {
     fingerprint: u64,
 }
 
+impl Cut {
+    pub(super) fn new(
+        text: &str,
+        removal: &Edit,
+        start: usize,
+        block: &str,
+        eol: &'static str,
+    ) -> Self {
+        Self {
+            at: removal.range.start,
+            before: text[removal.range.start..start].to_owned(),
+            after: text[start + block.len()..removal.range.end].to_owned(),
+            eol,
+            fingerprint: fingerprint(block),
+        }
+    }
+}
+
 fn fingerprint(block: &str) -> u64 {
     let mut hasher = DefaultHasher::new();
     block.lines().for_each(|line| line.hash(&mut hasher));
@@ -66,13 +84,13 @@ pub(super) fn take(
                 let removal = selection::remove(text, list, item.start, end);
                 let block = text[item.start..removal.range.end].trim_end_matches(['\r', '\n']);
                 let edit = matches!(event, Input::Cut).then(|| {
-                    *cut = Some(Cut {
-                        at: removal.range.start,
-                        before: text[removal.range.start..item.start].to_owned(),
-                        after: text[item.start + block.len()..removal.range.end].to_owned(),
-                        eol: newline(text, item),
-                        fingerprint: fingerprint(block),
-                    });
+                    *cut = Some(Cut::new(
+                        text,
+                        &removal,
+                        item.start,
+                        block,
+                        newline(text, item),
+                    ));
                     removal
                 });
                 (Some(block.to_owned()), edit)
@@ -130,7 +148,7 @@ fn paste(
     })
 }
 
-fn normalize(block: &str, eol: &str) -> String {
+pub(super) fn normalize(block: &str, eol: &str) -> String {
     let block = block.replace("\r\n", "\n");
     if eol == "\n" {
         block
@@ -141,7 +159,7 @@ fn normalize(block: &str, eol: &str) -> String {
 
 // A copied range can start inside a sublist and finish at an outer
 // sibling. Parse each return to a shallower level in its own context.
-fn render<'a>(
+pub(super) fn render<'a>(
     block: &str,
     list: &'a [Item<'a>],
     mut target: &'a Item<'a>,

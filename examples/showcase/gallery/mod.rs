@@ -193,80 +193,76 @@ impl Showcase {
                     ui.horizontal_wrapped(|ui| self.narrow_navigation(ui));
                     ui.add_space(space::LG);
                 }
-                // Each page keeps its own offset, so a newly opened page starts at the top.
-                egui::ScrollArea::vertical()
-                    .id_salt(("showcase-content", self.page))
-                    .show(ui, |ui| {
-                        ui.add_space(space::XS);
-                        match self.page {
-                            Page::Overview => components::overview(ui, self),
-                            Page::Typography => typography::show(ui),
-                            Page::Forms => forms::show(ui, &mut self.forms),
-                            Page::Chips => chips::show(ui, &mut self.chips),
-                            Page::FilterChipGroup => filter_chips::show(ui, &mut self.filter_chips),
-                            Page::MultiSelect => multi_select::show(ui, &mut self.multi_select),
-                            Page::TagInput => tag_input::show(ui, &mut self.tags),
-                            Page::PathInput => paths::show(ui, &mut self.paths),
-                            Page::Controls => primitives::show(ui, &mut self.primitives),
-                            Page::Colors => colors::show(ui, &mut self.colors),
-                            Page::MediaCards => self.collection.cards(ui),
-                            Page::SearchInput => self.collection.search(ui),
-                            Page::Cards => surfaces::cards(ui, &mut self.surfaces),
-                            Page::Alerts => surfaces::alerts(ui, &mut self.surfaces),
-                            Page::Progress => loading::progress(ui, &mut self.loading),
-                            Page::Skeletons => loading::skeletons(ui, &mut self.loading),
-                            Page::Stats => insights::stats(ui, &mut self.insights),
-                            Page::Sparklines => dashboard::show(ui),
-                            Page::EmptyStates => insights::empty_states(ui, &mut self.insights),
-                            Page::ExportWorkspace => self.export.show(ui),
-                            Page::Tooltips => help::show(ui, &mut self.help),
-                            Page::TreeView => trees::show(ui, &mut self.trees),
-                            Page::SplitPanes => splits::show(ui, &mut self.splits),
-                            Page::InlineEdit => renaming::show(ui, &mut self.renaming),
-                            Page::StatusBars => status::show(ui, &mut self.status),
-                            Page::Avatars => people::show(ui, &mut self.people),
-                            Page::Lists => lists::show(ui, &mut self.lists),
-                            Page::Layout => layout::show(ui, &mut self.layout),
-                            Page::Accordions => disclosures::show(ui, &mut self.disclosures),
-                            Page::Tabs => tabbed::show(ui, &mut self.tabbed),
-                            Page::Menus => menus::menus(ui, &mut self.menus),
-                            Page::Dropdowns => menus::dropdowns(ui, &mut self.menus),
-                            Page::Breadcrumbs => navigation::breadcrumbs(ui, &mut self.navigation),
-                            Page::Pagination => navigation::pagination(ui, &mut self.navigation),
-                            Page::Stepper => stepping::show(ui, &mut self.stepping),
-                            Page::Modals => self.overlays.modals(ui),
-                            Page::DialogPresets => self.dialogs.show(ui),
-                            Page::DescriptionList => self.descriptions.show(ui),
-                            Page::Activity => activity::show(ui),
-                            Page::ThemePicker => appearance::show(ui, self),
-                            Page::Drawers => self.overlays.drawers(ui),
-                            Page::Toasts => self.notifications.show(ui),
-                            Page::DataTables => self.tabular.show(ui),
-                            Page::Images => self.media.images(ui),
-                            Page::IconButtons => self.actions.icons(ui),
-                            Page::ToggleButtons => self.actions.toggles(ui),
-                            Page::Toolbars => self.actions.toolbars(ui, &mut self.menus.rich),
-                            Page::Galleries => self.media.galleries(ui),
-                            Page::Lightboxes => self.media.lightboxes(ui),
-                            #[cfg(feature = "markdown")]
-                            Page::Markdown => markdown::show(ui, &mut self.markdown),
-                            #[cfg(feature = "markdown")]
-                            Page::MarkdownEditor => {
-                                markdown_editor::show(ui, &mut self.markdown_editor)
-                            }
-                            Page::FileUploads => self.uploads.show(ui),
-                            Page::Scribble => self.sketch.show(ui),
-                            Page::Buttons => components::buttons(ui, self),
-                            Page::Badges => components::badges(ui, self),
-                            Page::Motion => components::motion(ui, self),
-                            Page::Tokens => typography::tokens(ui, self.theme()),
+                page_scroll(ui, self.page).show(ui, |ui| {
+                    ui.add_space(space::XS);
+                    match self.page {
+                        Page::Overview => components::overview(ui, self),
+                        Page::Typography => typography::show(ui),
+                        Page::Forms => forms::show(ui, &mut self.forms),
+                        Page::Chips => chips::show(ui, &mut self.chips),
+                        Page::FilterChipGroup => filter_chips::show(ui, &mut self.filter_chips),
+                        Page::MultiSelect => multi_select::show(ui, &mut self.multi_select),
+                        Page::TagInput => tag_input::show(ui, &mut self.tags),
+                        Page::PathInput => paths::show(ui, &mut self.paths),
+                        Page::Controls => primitives::show(ui, &mut self.primitives),
+                        Page::Colors => colors::show(ui, &mut self.colors),
+                        Page::MediaCards => self.collection.cards(ui),
+                        Page::SearchInput => self.collection.search(ui),
+                        Page::Cards => surfaces::cards(ui, &mut self.surfaces),
+                        Page::Alerts => surfaces::alerts(ui, &mut self.surfaces),
+                        Page::Progress => loading::progress(ui, &mut self.loading),
+                        Page::Skeletons => loading::skeletons(ui, &mut self.loading),
+                        Page::Stats => insights::stats(ui, &mut self.insights),
+                        Page::Sparklines => dashboard::show(ui),
+                        Page::EmptyStates => insights::empty_states(ui, &mut self.insights),
+                        Page::ExportWorkspace => self.export.show(ui),
+                        Page::Tooltips => help::show(ui, &mut self.help),
+                        Page::TreeView => trees::show(ui, &mut self.trees),
+                        Page::SplitPanes => splits::show(ui, &mut self.splits),
+                        Page::InlineEdit => renaming::show(ui, &mut self.renaming),
+                        Page::StatusBars => status::show(ui, &mut self.status),
+                        Page::Avatars => people::show(ui, &mut self.people),
+                        Page::Lists => lists::show(ui, &mut self.lists),
+                        Page::Layout => layout::show(ui, &mut self.layout),
+                        Page::Accordions => disclosures::show(ui, &mut self.disclosures),
+                        Page::Tabs => tabbed::show(ui, &mut self.tabbed),
+                        Page::Menus => menus::menus(ui, &mut self.menus),
+                        Page::Dropdowns => menus::dropdowns(ui, &mut self.menus),
+                        Page::Breadcrumbs => navigation::breadcrumbs(ui, &mut self.navigation),
+                        Page::Pagination => navigation::pagination(ui, &mut self.navigation),
+                        Page::Stepper => stepping::show(ui, &mut self.stepping),
+                        Page::Modals => self.overlays.modals(ui),
+                        Page::DialogPresets => self.dialogs.show(ui),
+                        Page::DescriptionList => self.descriptions.show(ui),
+                        Page::Activity => activity::show(ui),
+                        Page::ThemePicker => appearance::show(ui, self),
+                        Page::Drawers => self.overlays.drawers(ui),
+                        Page::Toasts => self.notifications.show(ui),
+                        Page::DataTables => self.tabular.show(ui),
+                        Page::Images => self.media.images(ui),
+                        Page::IconButtons => self.actions.icons(ui),
+                        Page::ToggleButtons => self.actions.toggles(ui),
+                        Page::Toolbars => self.actions.toolbars(ui, &mut self.menus.rich),
+                        Page::Galleries => self.media.galleries(ui),
+                        Page::Lightboxes => self.media.lightboxes(ui),
+                        #[cfg(feature = "markdown")]
+                        Page::Markdown => markdown::show(ui, &mut self.markdown),
+                        #[cfg(feature = "markdown")]
+                        Page::MarkdownEditor => {
+                            markdown_editor::show(ui, &mut self.markdown_editor)
                         }
-                        ui.add_space(space::SECTION);
-                        ui.add(
-                            Text::label("Built for clarity. Drawn with egui.")
-                                .color(TextColor::Muted),
-                        );
-                    });
+                        Page::FileUploads => self.uploads.show(ui),
+                        Page::Scribble => self.sketch.show(ui),
+                        Page::Buttons => components::buttons(ui, self),
+                        Page::Badges => components::badges(ui, self),
+                        Page::Motion => components::motion(ui, self),
+                        Page::Tokens => typography::tokens(ui, self.theme()),
+                    }
+                    ui.add_space(space::SECTION);
+                    ui.add(
+                        Text::label("Built for clarity. Drawn with egui.").color(TextColor::Muted),
+                    );
+                });
             });
         self.media.render(ui.ctx());
         self.overlays.render(ui.ctx());
@@ -353,6 +349,22 @@ impl Showcase {
             }
         }
     }
+}
+
+// Each page keeps its own offset, so a newly opened page starts at the top.
+pub(crate) fn page_scroll(ui: &Ui, page: Page) -> egui::ScrollArea {
+    let salt = ("showcase-content", page);
+    let area = egui::ScrollArea::vertical().id_salt(salt);
+    // egui 0.38 applies wheel deltas after layout. A single large move can
+    // exceed its intended trackpad limit (one third of the viewport) and
+    // stay there without an End event. Recover before drawing the next frame.
+    let id = ui.make_persistent_id(egui::IdSalt::new(salt));
+    if let Some(state) = egui::scroll_area::State::load(ui.ctx(), id)
+        && state.overscroll().y.abs() > ui.available_height() / 3.0
+    {
+        return area.vertical_scroll_offset(state.clamped_offset().y);
+    }
+    area
 }
 
 fn frame(theme: Theme, inset: i8) -> Frame {

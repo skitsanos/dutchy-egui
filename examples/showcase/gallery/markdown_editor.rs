@@ -46,17 +46,21 @@ pub fn show(ui: &mut Ui, state: &mut MarkdownEditorState) {
             ui.add_space(space::LG);
             ui.separator();
             ui.horizontal_wrapped(|ui| {
-                let words = state
-                    .source
-                    .split_whitespace()
-                    .filter(|s| s.chars().any(char::is_alphanumeric))
-                    .count();
-                ui.weak(format!(
-                    "{words} words · {} characters",
-                    state.source.chars().count()
-                ));
-                if state.source != SAMPLE {
-                    ui.weak("Modified");
+                if ui.cursor().top() < ui.clip_rect().bottom()
+                    || ui.ctx().has_accesskit_node(egui::accesskit_root_id())
+                {
+                    let words = state
+                        .source
+                        .split_whitespace()
+                        .filter(|s| s.chars().any(char::is_alphanumeric))
+                        .count();
+                    ui.weak(format!(
+                        "{words} words · {} characters",
+                        state.source.chars().count()
+                    ));
+                    if state.source != SAMPLE {
+                        ui.weak("Modified");
+                    }
                 }
                 if ui.small_button("Reset sample").clicked() {
                     state.source = SAMPLE.into();

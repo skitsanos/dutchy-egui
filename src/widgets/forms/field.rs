@@ -96,7 +96,7 @@ impl<'a> Field<'a> {
             format.color = inherited.unwrap_or(theme.palette.primary);
             job.append(" *", 0.0, format);
         }
-        let response = ui.add(egui::Label::new(job).wrap().sense(egui::Sense::CLICK));
+        let response = ui.add(crate::text::label(ui, job).wrap().sense(egui::Sense::CLICK));
         crate::text::name_as_written(&response, self.label.as_ref());
         response
     }

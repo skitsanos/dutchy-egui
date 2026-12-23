@@ -168,11 +168,13 @@ fn header(
                 .size(TextSize::Sm)
                 .color(p.foreground)
                 .layout_job(&Theme::from_context(ui.ctx()), width);
-            let heading = ui.add(egui::Label::new(job).sense(if options.show_close_button {
-                Sense::hover()
-            } else {
-                Sense::focusable_noninteractive()
-            }));
+            let heading = ui.add(
+                crate::text::label(ui, job).sense(if options.show_close_button {
+                    Sense::hover()
+                } else {
+                    Sense::focusable_noninteractive()
+                }),
+            );
             heading.ctx.accesskit_node_builder(heading.id, |node| {
                 node.set_role(egui::accesskit::Role::Heading);
                 node.set_label(name.to_string());

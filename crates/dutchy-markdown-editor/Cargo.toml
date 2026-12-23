@@ -17,3 +17,7 @@ pulldown-cmark = { version = "0.13.6", default-features = false }
 eframe = { version = "0.38.1", default-features = false, features = ["accesskit", "glow", "wayland", "x11"] }
 dutchy-egui = { path = "../..", version = "3.1.0" }
 egui_kittest = "0.38.1"
+
+[[bench]]
+name = "large_documents"
+harness = false

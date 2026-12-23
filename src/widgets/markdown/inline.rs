@@ -244,7 +244,7 @@ pub(super) fn measure(
         f32::INFINITY,
         Align::LEFT,
     );
-    let galley = ui.fonts_mut(|fonts| fonts.layout_job(job));
+    let galley = fonts::layout_editable(ui, job);
     Measure {
         natural: galley.size().x,
         minimum: widest_word(&galley),
@@ -292,7 +292,9 @@ pub(super) fn paragraph(
         ui.available_width(),
         halign,
     );
-    let (pos, galley, response) = Label::new(job).halign(halign).layout_in_ui(ui);
+    let (pos, galley, response) = Label::new(fonts::layout_editable(ui, job).job.clone())
+        .halign(halign)
+        .layout_in_ui(ui);
     let text = plain_text(inlines);
     response.widget_info(|| WidgetInfo::labeled(role, ui.is_enabled(), text.as_str()));
     if ui.is_rect_visible(response.rect) {

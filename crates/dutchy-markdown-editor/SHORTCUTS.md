@@ -22,6 +22,15 @@ continuation lines travel with them, even beyond the highlight.
 | Merge with the next line or item | Fn+Delete at end | Delete at end |
 | Toggle a focused task checkbox | Space | Space |
 
+List commands also work on unindented continuation text and in block
+quotes. A change in quote depth starts a separate list. At a boundary,
+forward Delete merges the next item into the current one and brings its
+children along. Tab and Shift+Tab keep each item at its own quote depth.
+
+Backspace at the start of a second paragraph joins it to the preceding
+paragraph of the same item. Delete at the end of the first paragraph
+does the same. A nested list between paragraphs prevents the join.
+
 Moving stops at the first or last sibling. A selection crossing separate
 lists or parents stays put. Numbered siblings update automatically.
 Tab changes the nesting level. Moving up or down keeps it.
@@ -42,6 +51,10 @@ spans lines inside one item takes a plain newline.
 
 A partial selection across items includes their complete contents.
 Ending at the start of the next line excludes that item.
+Selections can span quoted and unquoted lists. Enter uses the first
+item’s depth and marker. Shift+Enter looks for a previous sibling or
+parent at that same quote depth. Copy and cut keep the quote markers.
+Paste a quoted list at an item boundary to preserve its explicit depths.
 
 | Action | macOS | Windows / Linux |
 | --- | --- | --- |
@@ -83,6 +96,8 @@ the host application in live view.
 
 Use **Edit source** for literal list syntax. **Live view** restores
 list commands. Both views share selection and undo history.
+Each task checkbox toggle is a separate undo step. If you type immediately
+after a toggle, Undo removes the typing first.
 
 ## Cursor and selection
 

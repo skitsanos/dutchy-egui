@@ -203,3 +203,73 @@ fn a_tab_indented_item_promotes_under_its_real_parent() {
         assert_eq!(h.state().text, moved);
     }
 }
+
+#[test]
+fn indexed_split_across_ten_keeps_nested_tasks_and_undo() {
+    let tail = format!(
+        "\n\n# Notes\n\n{}",
+        "A long **formatted** paragraph. ".repeat(1100)
+    );
+    let original =
+        format!("8. Café\n   detail\n   - [ ] Bell\n9. Dock\n   1. Ferry\n      - [x] Ramp{tail}");
+    let expected = format!(
+        "8. C\n9. afé\n   detail\n   - [ ] Bell\n10. Dock\n    1. Ferry\n       - [x] Ramp{tail}"
+    );
+    for (mode, scale) in [(Mode::Light, 1.), (Mode::Dark, 1.5)] {
+        let mut h = note(&original, mode, scale);
+        focus(&mut h);
+        command(&mut h, Key::A);
+        press(&mut h, Key::ArrowLeft);
+        for _ in 0..4 {
+            press(&mut h, Key::ArrowRight);
+        }
+        press(&mut h, Key::Enter);
+        assert!(h.state().text == expected, "{}", &h.state().text[..95]);
+        assert_eq!(h.state().changes, 1);
+        h.get_by_role_and_label(Role::CheckBox, "Ramp");
+        command(&mut h, Key::Z);
+        assert!(h.state().text == original);
+        h.check_accessibility();
+    }
+}
+
+#[test]
+fn nested_sibling_selection_replaces_children_and_undo_restores_tasks() {
+    let tail = format!(
+        "\n\n# Notes\n\n{}",
+        "A long **formatted** paragraph. ".repeat(1100)
+    );
+    let head = "- Route\n\n  8. Café\n     detail\n     - [x] Child\n  9. Lake\n     - [ ] Bell\n  10. Dock\n- End";
+    let source = format!("{head}{tail}");
+    let expected = format!("- Route\n\n  8. \n  9. Dock\n- End{tail}");
+    for (mode, scale, reverse) in [(Mode::Light, 1., false), (Mode::Dark, 2., true)] {
+        let mut h = note(&source, mode, scale);
+        focus(&mut h);
+        command(&mut h, Key::A);
+        press(&mut h, Key::ArrowLeft);
+        let a = head.find("afé").unwrap();
+        let b = head.find("ke").unwrap();
+        for _ in head[..if reverse { b } else { a }].chars() {
+            h.key_press(Key::ArrowRight);
+        }
+        for _ in head[a..b].chars() {
+            h.key_press_modifiers(
+                Modifiers::SHIFT,
+                if reverse {
+                    Key::ArrowLeft
+                } else {
+                    Key::ArrowRight
+                },
+            );
+        }
+        h.run();
+        press(&mut h, Key::Enter);
+        assert!(h.state().text == expected, "{}", &h.state().text[..80]);
+        assert!(h.query_by_label("Child").is_none());
+        assert_eq!(h.state().changes, 1);
+        command(&mut h, Key::Z);
+        assert!(h.state().text == source);
+        h.get_by_role_and_label(Role::CheckBox, "Child");
+        h.check_accessibility();
+    }
+}

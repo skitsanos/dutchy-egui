@@ -136,7 +136,7 @@ item at the caret. The remaining text and children move to a sibling at
 the same level, and later siblings renumber. At the start of a continuation
 or on an empty one, Enter reuses the line for the new marker.
 The source uses a newline and indentation, which Markdown readers may render
-as a soft break. From a marker or an indented continuation line, Tab nests
+as a soft break. From a marker or a continuation line, Tab nests
 the whole item under its preceding sibling and Shift+Tab promotes it.
 Select text across items to move them in one undoable edit. Each selected
 item carries its continuation lines and children, even if the selection
@@ -187,10 +187,76 @@ the text in place. On a continuation line, Backspace at the start joins
 the previous line and forward Delete at the end joins the next one.
 Joining lines within an item leaves numbering alone. Joining another item
 keeps the first marker and task state and renumbers the remaining items.
-A blank separator prevents the merge. Click a task box or focus it and press Space to update its marker.
+A blank separator between items prevents the merge. Within one item,
+Backspace or Delete joins adjacent paragraphs across the separator.
+A paragraph after a nested list aligns with its parent. Promoting an
+empty item removes the blank separator before its first child so the
+child stays nested.
+
+Unindented lines that Markdown treats as paragraph continuations align
+with the item text and use the same commands. Equivalent quote prefixes
+such as `>> ` and `> > ` share a numbering sequence. Changing quote depth
+starts a separate list. Nesting and sibling moves stay within that list.
+
+A selection can cross quote boundaries. Delete, Backspace, cut and copy
+include whole items with children and continuations. Copy and cut keep
+the quote markers. Pasting a quoted list at an item boundary preserves
+its explicit quote depths. When the first pasted list matches the
+destination quote depth, its items adopt the destination’s marker,
+indentation and numbering. Enter replaces the selection at the first
+item’s level. Shift+Enter requires a previous sibling or parent at the
+same quote depth. With no selection, forward Delete at the end of an
+item can merge the next item across a quote boundary. Its children
+adopt the receiving item’s quote depth and indentation.
+
+Click a task box or focus it and press Space to update its marker.
+In live view, Up and Down land at the start of the task label when
+the target column falls on the checkbox or its indentation. Shift
+extends the selection to that same position. Use source view to edit
+the literal marker.
 Inserting, deleting or moving numbered items updates the Markdown for
 each affected list. Existing lists keep their starting number. New ordered
 sublists start at 1. Source mode leaves list syntax literal.
 
-The prototype parses the whole document for layout and targets short notes.
+The editor reuses groups of complete Markdown blocks and their laid-out rows
+across frames. Ordinary typing updates the active group. Moving the caret
+can also change the group it left as formatting markers disappear. Structural
+edits rebuild the block index, and list commands can scan the whole source.
+When a group reaches 32 KiB, the editor lays out the note in smaller
+slices at line breaks and soft wraps. These boundaries add no source
+characters. Mixed notes keep one shared parse so a visible continuation
+can align with an offscreen list marker. Table rows retain the editor's
+existing pipe syntax and spacing. Caret moves reuse the parse and update the
+delimiters that change visibility. Edits within words can reuse distant
+slices. Enter can reuse the parse when splitting a word in prose or
+fenced code, and can check a table row against its header. For simple
+top-level ordered labels it renumbers from the sibling index and
+reparses from the split item. Enter on nested items and selections can
+use the affected parent items to resolve indentation and numbering.
+The editor still reparses the suffix from the first affected parent.
+Select All highlights text without duplicating those rows' glyph buffers.
+Structural edits, possible reference definitions and changes
+across slice boundaries can still require parsing the whole note.
+The shared parse also supplies task order for Tab and accessibility
+without laying out every intervening line.
+
+The host supplies the scroll area. When opening a live note of at least
+64 KiB at the top without focus, the editor tries to fill the viewport
+from the first 8 KiB. It builds the full index on interaction or when
+scrolling beyond the opening group. Active accessibility clients,
+unresolved references and insufficient lookahead require immediate
+indexing. A long plain line or fence can display a partial block when
+its unfinished row is below the viewport. Hosts can defer word counts until visible.
+
+For indexed notes of at least 32 KiB, the editor measures groups within
+one eighth of a screen of the viewport, the caret group and the final
+group. Smaller groups after the opening section reduce the work on a
+first visit. Other groups keep their source characters
+and estimated heights until visited. Resizing uses the first visible text
+as a scroll anchor. The editor distributes small height
+corrections across unmeasured groups to keep the scroll thumb steady.
+The range can still change after edits, reflow or full measurement.
+Painting includes one extra row at each edge. See the
+[editor benchmark](../crates/dutchy-markdown-editor/README.md#large-documents)
+for the workload and how to measure it.
 Supply fallback fonts for glyphs absent from the bundled faces.

@@ -2,6 +2,51 @@
 
 ## Unreleased
 
+### Fixed
+
+- Markdown list selections now span block quotes. Copy and cut keep
+  quote markers, and edits renumber surviving siblings at each depth
+  while preserving nested items and continuation lines (DS-170).
+- Markdown task checkboxes keep their syntax hidden during selection
+  and undo. Up and Down now skip the task prefix when moving onto
+  a checkbox in live view (DS-175).
+- Enter uses the list index for nested items and selections in large
+  Markdown notes. Replacing selected letters with a newline can also
+  reuse the surrounding formatting (DS-174).
+- Enter in large mixed Markdown notes reuses the parse for simple word
+  splits and renumbers plain ordered labels using cached siblings (DS-173).
+- Enter reuses unchanged offscreen rows in large mixed Markdown notes.
+  Select All avoids copying their glyph buffers for highlighting (DS-172).
+- Large Markdown notes reuse the shared parse for caret movement and
+  edits within words. Offscreen tasks in those notes stay available to
+  keyboard and accessibility users without full layout (DS-169).
+- Markdown editor opening and resize now defer offscreen layout for
+  oversized paragraphs, fences, lists and tables in mixed notes (DS-168).
+- Text fields, selectable labels, Markdown and code blocks now separate
+  ligatures such as `—>` for selection while retaining kerning on either
+  side of the join (DS-167).
+- Local and CI release checks now reject a SemVer baseline from a
+  different major before Cargo can skip the API checks (DS-166).
+- Extreme trackpad scrolling no longer leaves the Showcase content pane
+  blank when a gesture ends without a release event (DS-165).
+- Markdown task checkbox toggles and subsequent typing now undo and
+  redo as separate edits, even when the editor was unfocused (DS-164).
+- Markdown notes consisting of one large paragraph or code block now
+  defer offscreen layout on opening and resize (DS-163).
+- Markdown editor jumps to unseen sections shape smaller groups and
+  reuse the existing block index while scrolling (DS-162).
+- Markdown scrolling keeps the thumb steady as offscreen sections are
+  measured, within the available margin of the estimates (DS-161).
+- Large Markdown notes can display the first screen before indexing the
+  full document. The Showcase defers offscreen word counts (DS-160).
+- Markdown editor defers offscreen layout when opening and resizing large
+  notes, keeps the visible paragraph in view during reflow, and reuses
+  unchanged blocks while editing. Painting follows the viewport and font
+  changes invalidate cached rows (DS-150).
+- Markdown editor list commands now handle quoted lists, unindented
+  continuations and multiple paragraphs. Promoting an empty item keeps
+  nested lists attached and numbered correctly (DS-151).
+
 ## 3.1.1 — 2026-12-21
 
 No library change. Replaces 3.1.0, which is yanked.

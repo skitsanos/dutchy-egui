@@ -89,13 +89,17 @@ cargo install cargo-semver-checks --version 0.51.0 --locked
 
 Then run `bash scripts/check.sh`. It runs the required gates,
 partial-feature profiles, the native example build and the actual crate
-inspection. The SemVer gate runs
-`cargo semver-checks check-release --baseline-version 3.1.1 --all-features`
-against the published crates.io baseline, enabling all features on both versions.
-It fails the script on SemVer violations or comparison/build errors; it
-does not use a Git tag or silently select a newer registry release. Keep the
-baseline in the same major as the package: across a major change the tool
-skips every lint. Move it to the first published release of each new major.
+inspection. Run the SemVer check alone with `python3 scripts/check_semver.py`.
+The shared gate first runs its offline regression tests. The check reads
+`[package].version` from the root `Cargo.toml` and rejects a different
+major before invoking Cargo. It passes the same exact `BASELINE` pin
+(currently `3.1.1`) to `cargo semver-checks check-release` with all features
+and propagates comparison and build failures.
+
+When preparing a new major, plan how to establish its first published
+baseline before changing the version. Until a same-major release exists
+on crates.io, the registry comparison cannot pass. Update `BASELINE` in
+`scripts/check_semver.py` and both guides when the new baseline is available.
 Keep the tool pin in CI and this install command aligned when upgrading it.
 
 `python3 scripts/check_api.py` fails when a public enum, or a

@@ -50,13 +50,18 @@ or `fonts::install` on an existing Context. Host fonts/providers supply glyphs
 outside bundled coverage. With `default-features = false`, the host supplies
 proportional and monospace fonts and the library embeds no font bytes.
 
-The faces draw some character runs as one glyph: `->` in body text, `ffi` in
-headings, `!=` in the code face. Labels keep those ligatures. Dutchy's text
-fields shape such a word one character at a time, so the caret and the
-selection follow single characters. A host that gives `egui::TextEdit` its own
-layouter gets the same result from `fonts::layout_editable(ui, job)` in place
-of `Fonts::layout_job`. Ligatures that involve characters outside ASCII stay
-as the font shapes them.
+Dutchy fields, selectable text, Markdown and code blocks separate joined
+glyphs such as `—>`, `ffi` and `!=` so a selection can highlight just one
+character. The layout keeps kerning on either side of the join. A new
+shaping run cannot kern across its own boundary. Combining marks, emoji
+sequences and other grapheme clusters stay together. Nonselectable labels
+retain the font’s normal shaping.
+
+Hosts with a custom `egui::TextEdit` layouter can use
+`fonts::layout_editable(ui, job)` in place of `Fonts::layout_job`. The
+pass recognizes empty glyphs in egui’s output and reshapes at most twice
+to handle overlapping operators. Custom fonts that combine characters
+without leaving an empty glyph can still share selection ink.
 
 ## Features and showcase
 

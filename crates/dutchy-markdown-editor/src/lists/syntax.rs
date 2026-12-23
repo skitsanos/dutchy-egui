@@ -10,6 +10,8 @@ pub(crate) struct Syntax<'a> {
 
 impl<'a> Syntax<'a> {
     pub(crate) fn new(text: &'a str) -> Self {
+        #[cfg(test)]
+        PARSED.set(PARSED.get() + text.len());
         let mut source = String::new();
         let mut inserted = Vec::new();
         let mut copied = 0;
@@ -60,4 +62,9 @@ impl<'a> Syntax<'a> {
             .into_offset_iter()
             .map(move |(event, span)| (event, original(span.start)..original(span.end)))
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    pub(crate) static PARSED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }

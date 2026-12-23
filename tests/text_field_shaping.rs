@@ -133,3 +133,83 @@ fn number_date_and_time_drafts_shape_ligatures_apart() {
         assert_apart(painted(&h, "1->2"));
     }
 }
+
+#[test]
+fn unicode_arrows_keep_separate_caret_stops_in_fields() {
+    for scale in [1.0, 1.5, 2.0] {
+        let mut h = harness(scale);
+        h.state_mut().line = "AV—>To".into();
+        h.state_mut().notes = "a <— b\nAV—>To".into();
+        h.run_steps(2);
+        assert_apart(painted(&h, "AV—>To"));
+        assert_apart(painted(&h, "a <— b\nAV—>To"));
+    }
+}
+
+#[test]
+fn selectable_text_and_code_expose_individual_glyphs() {
+    use dutchy_egui::{Accent, CodeBlock, Mode, Text};
+    for (mode, scale) in [(Mode::Light, 1.0), (Mode::Dark, 2.0)] {
+        let mut editor = dutchy_markdown_editor::MarkdownEditor::new("editor");
+        let mut source = String::from("Editor AV—>To");
+        let mut h = Harness::builder()
+            .with_size([520.0, 640.0])
+            .with_pixels_per_point(scale)
+            .with_context_setup(move |ctx| common::install(ctx, Theme::new(Accent::Orange, mode)))
+            .build_ui(move |ui| {
+                ui.add(Text::new("Label AV—>To"));
+                ui.add(Text::heading("Office").uppercase(false));
+                ui.add(CodeBlock::new("ops", "a != b ***").wrap(true));
+                editor.show(ui, &mut source);
+                #[cfg(feature = "markdown")]
+                dutchy_egui::Markdown::new("sample", "Markdown <— text").show(ui);
+            });
+        h.run();
+        let galleys = common::galleys(&h.output().shapes);
+        for text in [
+            "Label AV—>To",
+            "Editor AV—>To",
+            "Office",
+            "a != b ***",
+            #[cfg(feature = "markdown")]
+            "Markdown <— text",
+        ] {
+            let g = galleys
+                .iter()
+                .find(|g| g.text() == text)
+                .unwrap_or_else(|| panic!("missing {text}"));
+            assert_apart(g);
+        }
+    }
+}
+
+#[test]
+fn keyboard_selects_only_the_dash_in_a_mixed_arrow() {
+    use egui::{Event, Key, Modifiers, OutputCommand};
+    let mut h = harness(1.5);
+    h.state_mut().line = "AV—>To".into();
+    h.run_steps(2);
+    h.get_by_label("Line").focus();
+    h.run_steps(2);
+    h.key_press_modifiers(Modifiers::COMMAND, Key::A);
+    h.key_press(Key::ArrowLeft);
+    h.key_press(Key::ArrowRight);
+    h.key_press(Key::ArrowRight);
+    h.key_press_modifiers(Modifiers::SHIFT, Key::ArrowRight);
+    h.run();
+    let g = painted(&h, "AV—>To");
+    let row = &g.rows[0];
+    let color = Theme::default().palette;
+    let ink = |i: usize| row.visuals.mesh.vertices[row.glyphs[i].first_vertex as usize].color;
+    assert_ne!(ink(2), ink(3));
+    assert_eq!(ink(3), color.foreground);
+    h.event(Event::Copy);
+    h.run_steps(1);
+    assert!(
+        h.output()
+            .platform_output
+            .commands
+            .iter()
+            .any(|c| matches!(c, OutputCommand::CopyText(t) if t=="—"))
+    );
+}

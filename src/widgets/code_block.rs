@@ -183,11 +183,11 @@ impl CodeBlock<'_> {
                     f32::INFINITY
                 };
                 let job = self.job(theme, wrap_width);
-                let galley = ui.fonts_mut(|fonts| fonts.layout_job(job.clone()));
+                let galley = fonts::layout_editable(ui, job);
                 ui.horizontal_top(|ui| {
                     ui.spacing_mut().item_spacing.x = 0.0;
                     let (_, gutter_rect) = ui.allocate_space(vec2(gutter, galley.size().y));
-                    let (pos, galley, response) = Label::new(job)
+                    let (pos, galley, response) = Label::new(galley)
                         .selectable(true)
                         .wrap_mode(if self.wrap {
                             egui::TextWrapMode::Wrap

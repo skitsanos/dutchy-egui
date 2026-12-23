@@ -33,7 +33,12 @@ pub(super) fn take(
     })
 }
 
-fn continue_previous(text: &str, list: &[Item<'_>], first: usize, end: usize) -> Option<Edit> {
+pub(super) fn continue_previous(
+    text: &str,
+    list: &[Item<'_>],
+    first: usize,
+    end: usize,
+) -> Option<Edit> {
     let item = &list[first];
     let sibling = list[..first]
         .iter()
@@ -61,7 +66,7 @@ fn continue_previous(text: &str, list: &[Item<'_>], first: usize, end: usize) ->
     })
 }
 
-fn replace(text: &str, item: &Item<'_>, end: usize) -> Edit {
+pub(super) fn replace(text: &str, item: &Item<'_>, end: usize) -> Edit {
     // Keep the terminator and any blank separator following the last subtree.
     let end = text[..end].trim_end_matches(['\r', '\n']).len();
     let replacement = item.prefix(item.marker);
@@ -106,6 +111,10 @@ pub(super) fn selected_end(
     if list.get(1)?.start >= last {
         return None;
     }
+    subtree_end(text, list, last)
+}
+
+pub(super) fn subtree_end(text: &str, list: &[Item<'_>], last: usize) -> Option<usize> {
     let mut end = list[0].start;
     let mut final_item = &list[0];
     for item in list.iter().take_while(|item| item.start < last) {

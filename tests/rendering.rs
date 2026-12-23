@@ -5,6 +5,8 @@
 mod common;
 #[path = "../examples/showcase/gallery/mod.rs"]
 mod gallery;
+#[path = "rendering/scroll.rs"]
+mod scroll;
 
 use dutchy_egui::{
     Accent, Badge, BadgeVariant, Button, ButtonVariant, ControlSize, Mode, Text, TextColor,

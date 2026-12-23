@@ -269,6 +269,16 @@ impl Widget for Text<'_> {
     }
 }
 
+/// Leave wrapping, first-row indentation and interaction to egui's Label.
+/// A precomputed galley would bypass its handling of horizontal rows.
+pub(crate) fn label(ui: &Ui, job: LayoutJob) -> Label {
+    if ui.style().interaction.selectable_labels {
+        Label::new(fonts::layout_editable(ui, job).job.clone())
+    } else {
+        Label::new(job)
+    }
+}
+
 /// Add wrapped text without inheriting the layout's horizontal justification.
 ///
 /// egui's `Label` copies `Layout::horizontal_justify` into its layout job, so
@@ -278,7 +288,7 @@ impl Widget for Text<'_> {
 /// finished galley; the allocated rect, placement and name are unchanged.
 pub(crate) fn add_ragged(ui: &mut Ui, mut job: LayoutJob) -> Response {
     if !ui.layout().horizontal_justify() {
-        return ui.add(Label::new(job).wrap());
+        return ui.add(label(ui, job).wrap());
     }
     job.wrap.max_width = ui.available_width();
     add_measured(ui, job)
@@ -293,6 +303,10 @@ pub(crate) fn add_ragged(ui: &mut Ui, mut job: LayoutJob) -> Response {
 pub(crate) fn add_measured(ui: &mut Ui, mut job: LayoutJob) -> Response {
     job.justify = false;
     job.halign = ui.layout().horizontal_placement();
-    let galley = ui.fonts_mut(|fonts| fonts.layout_job(job));
+    let galley = if ui.style().interaction.selectable_labels {
+        fonts::layout_editable(ui, job)
+    } else {
+        ui.fonts_mut(|fonts| fonts.layout_job(job))
+    };
     ui.add(Label::new(galley))
 }

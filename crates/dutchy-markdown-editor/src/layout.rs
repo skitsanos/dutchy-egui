@@ -12,6 +12,22 @@ use dutchy_egui::{
 use pulldown_cmark::{Event, Options, Tag};
 use std::ops::Range;
 
+mod blocks;
+pub(crate) use blocks::Block;
+mod parse;
+mod rows;
+mod updates;
+use rows::Row;
+
+pub(super) fn heading_size(level: usize) -> TextSize {
+    match level {
+        1 => TextSize::Xl4,
+        2 => TextSize::Xl2,
+        3 => TextSize::Xl,
+        _ => TextSize::Lg,
+    }
+}
+
 #[derive(Clone, Copy, Default, PartialEq)]
 struct Style {
     heading: Option<TextSize>,
@@ -82,101 +98,67 @@ impl Style {
     }
 }
 
+// A fence may end before a trailing newline. Only the parser's code
+// span uses the code face, even when both runs are in the same slice.
+pub(super) fn uniform(text: &str, palette: Palette, code: Range<usize>) -> LayoutJob {
+    let mut job = LayoutJob::default();
+    let body = Style::default().format(palette);
+    if code.start > 0 {
+        job.append(&text[..code.start], 0., body.clone());
+    }
+    if !code.is_empty() {
+        job.append(
+            &text[code.clone()],
+            0.,
+            Style {
+                code: true,
+                ..Default::default()
+            }
+            .format(palette),
+        );
+    }
+    if code.end < text.len() || text.is_empty() {
+        job.append(&text[code.end..], 0., body);
+    }
+    job
+}
+
 pub(super) struct Document {
     // Parser ranges are UTF-8 bytes. Only character boundaries are read.
+    pub(crate) blocks: blocks::Index,
     styles: Vec<Style>,
+    markers: Vec<(Range<usize>, Range<usize>)>,
+    bullets: Vec<usize>,
     pub tasks: Vec<usize>,
+    pub list_lines: Vec<usize>,
     pub links: Vec<(Range<usize>, MarkdownLink)>,
     caret: Option<usize>,
 }
 
 impl Document {
     pub fn parse(text: &str, caret: Option<usize>) -> Self {
+        // Leave headroom for structural edits without reallocating the
+        // per-byte styles on the first keystroke in an indexed document.
+        let mut styles =
+            Vec::with_capacity(text.len() + if text.len() >= 32 * 1024 { 1024 } else { 0 });
+        styles.resize(text.len(), Style::default());
         let mut doc = Self {
-            styles: vec![Style::default(); text.len()],
+            blocks: Default::default(),
+            styles,
             links: vec![],
+            markers: vec![],
+            bullets: vec![],
             tasks: vec![],
+            list_lines: vec![],
             caret,
         };
-        let options =
-            Options::ENABLE_STRIKETHROUGH | Options::ENABLE_TASKLISTS | Options::ENABLE_TABLES;
-        let mut depth = 0usize;
-        let mut rows = Vec::new();
-        for (event, span) in super::lists::Syntax::new(text).events(options) {
-            match event {
-                Event::Start(Tag::Heading { level, .. }) => doc.heading(text, span, level as usize),
-                Event::Start(Tag::List(_)) => depth += 1,
-                Event::End(pulldown_cmark::TagEnd::List(_)) => depth -= 1,
-                Event::Start(Tag::Item) => {
-                    doc.item(text, span.start, depth);
-                    if let Some(item) =
-                        super::lists::Item::parse(text, span.start, span.end, span.start, None)
-                    {
-                        rows.push(item);
-                    }
-                }
-                Event::TaskListMarker(_) => doc.task(text, span),
-                Event::Start(Tag::Strong) => doc.inline(span, 2, |s| s.bold = true),
-                Event::Start(Tag::Emphasis) => doc.inline(span, 1, |s| s.italic = true),
-                Event::Start(Tag::Strikethrough) => {
-                    let width = if text[span.clone()].starts_with("~~") {
-                        2
-                    } else {
-                        1
-                    };
-                    doc.inline(span, width, |s| s.strike = true);
-                }
-                Event::Code(_) => {
-                    let width = text[span.clone()]
-                        .bytes()
-                        .take_while(|b| *b == b'`')
-                        .count();
-                    doc.inline(span, width, |s| s.code = true);
-                }
-                Event::Start(Tag::CodeBlock(_)) => {
-                    doc.styles[span].iter_mut().for_each(|s| s.code = true)
-                }
-                Event::Start(Tag::Link {
-                    dest_url, title, ..
-                }) => {
-                    doc.link(text, span, dest_url.to_string(), title.to_string());
-                }
-                _ => {}
-            }
-        }
-        doc.continuations(text, &rows);
+        doc.parse_from(text, 0);
         doc
-    }
-
-    fn continuations(&mut self, text: &str, rows: &[super::lists::Item<'_>]) {
-        // Stop at the next marker so a parent never claims a child's indentation.
-        for (i, item) in rows.iter().enumerate() {
-            let end = rows
-                .get(i + 1)
-                .map_or(item.end, |next| item.end.min(next.start));
-            let column = item.body_column(text);
-            let mut start = item.start;
-            for line in text[item.start..end].split_inclusive('\n') {
-                if start != item.start
-                    && line
-                        .as_bytes()
-                        .get(..column)
-                        .is_some_and(|p| p.iter().all(|&b| b == b' '))
-                    && !self.styles[start].code
-                {
-                    for style in &mut self.styles[start..start + column] {
-                        style.align = Some((item.start, item.content));
-                        style.hidden = true;
-                    }
-                }
-                start += line.len();
-            }
-        }
     }
 
     fn item(&mut self, text: &str, offset: usize, depth: usize) {
         let at = super::lists::marker_start(text, offset);
-        let start = super::lists::line_start(text, at);
+        let start = rows::body_start(text, at);
         if depth > 1 && text[start..at].trim().is_empty() {
             for s in &mut self.styles[start..at] {
                 s.indent = depth - 1;
@@ -184,6 +166,7 @@ impl Document {
             }
         }
         if text[at..].starts_with(['-', '+', '*']) {
+            self.bullets.push(at);
             self.styles[at].bullet = self.caret != Some(at);
         }
     }
@@ -196,6 +179,9 @@ impl Document {
         let before = text[..span.start].trim_end();
         if before.ends_with(['-', '*', '+']) {
             let start = before.len() - 1;
+            if self.bullets.last() == Some(&start) {
+                self.bullets.pop();
+            }
             self.styles[start].bullet = false;
             for s in &mut self.styles[start..span.start] {
                 s.hidden = true;
@@ -204,6 +190,7 @@ impl Document {
     }
 
     fn marker(&mut self, range: Range<usize>, owner: &Range<usize>) {
+        self.markers.push((range.clone(), owner.clone()));
         let reveal = self.caret.is_some_and(|c| owner.contains(&c));
         for style in &mut self.styles[range] {
             style.marker = true;
@@ -223,12 +210,7 @@ impl Document {
     }
 
     fn heading(&mut self, text: &str, span: Range<usize>, level: usize) {
-        let size = match level {
-            1 => TextSize::Xl4,
-            2 => TextSize::Xl2,
-            3 => TextSize::Xl,
-            _ => TextSize::Lg,
-        };
+        let size = heading_size(level);
         for s in &mut self.styles[span.clone()] {
             s.heading = Some(size);
         }
@@ -271,11 +253,15 @@ impl Document {
             .push((span, MarkdownLink::new(href, title, text[label].to_owned())));
     }
 
+    pub(super) fn code_at(&self, at: usize) -> bool {
+        self.styles.get(at).is_some_and(|style| style.code)
+    }
+
     pub fn job(&self, text: &str, palette: Palette, ui: Option<&Ui>) -> LayoutJob {
         self.range_job(text, 0..text.len(), palette, ui)
     }
 
-    fn range_job(
+    pub(super) fn range_job(
         &self,
         text: &str,
         range: Range<usize>,
@@ -292,23 +278,28 @@ impl Document {
                 .map_or(range.end, |(i, _)| start + i);
             let run = &text[start..end];
             let format = style.format(palette);
+            let width = if let (Some((from, to)), Some(ui)) = (style.align, ui) {
+                // Measure the actual projected bullet, number or checkbox.
+                let prefix = self.range_job(text, from..to, palette, None);
+                ui.fonts_mut(|f| f.layout_job(prefix).size().x)
+            } else {
+                style.indent as f32 * markdown::MARKER_WIDTH
+            };
             if style.bullet {
                 job.append("•", 0.0, format);
+            } else if style.task {
+                // Selection recolors even transparent glyphs. Reserve the marker's
+                // three source positions without painting any selectable ink.
+                // A viewport slice may include only part of the ASCII marker.
+                job.append(&"\u{a0}".repeat(run.len()), width, format);
             } else if style.hidden {
                 let hidden: String = run
                     .chars()
                     .map(|c| if c == '\n' { c } else { '\u{2060}' })
                     .collect();
-                let width = if let (Some((from, to)), Some(ui)) = (style.align, ui) {
-                    // Measure the actual projected bullet, number or checkbox.
-                    let prefix = self.range_job(text, from..to, palette, None);
-                    ui.fonts_mut(|f| f.layout_job(prefix).size().x)
-                } else {
-                    style.indent as f32 * markdown::MARKER_WIDTH
-                };
                 job.append(&hidden, width, format);
             } else {
-                job.append(run, 0.0, format);
+                job.append(run, width, format);
             }
             start = end;
         }

@@ -45,7 +45,9 @@ The script pins and checks the upstream revision and source bytes.
 
 ## Crate dependencies
 
-egui is the core UI runtime crate. The default `markdown` feature adds
+egui is the core UI runtime crate. Dutchy shares egui’s unicode-segmentation
+1.14.0 dependency (MIT OR Apache-2.0) to identify grapheme boundaries.
+The default `markdown` feature adds
 MIT-licensed pulldown-cmark 0.13.6 with default features off. Its parser uses
 bitflags and unicase (MIT OR Apache-2.0), plus memchr (Unlicense OR MIT). The
 Markdown renderer and CodeBlock are repository-owned. Optional `url-images`

@@ -88,7 +88,7 @@ impl<'a> Tooltip<'a> {
                 section.format.line_height = Some(TextSize::Xs.points() * geometry::LINE_HEIGHT);
                 section.format.extra_letter_spacing = TextSize::Xs.points() * geometry::TRACKING_EM;
             }
-            ui.add(egui::Label::new(text).wrap());
+            ui.add(crate::text::label(ui, text).wrap());
         });
         if let Some(result) = &result {
             paint::arrow(response, &result.response, theme.palette.foreground);

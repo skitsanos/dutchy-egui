@@ -110,10 +110,10 @@ Within a major:
 - A release with breaking changes starts its changelog section with "Breaking
   changes" and a short migration note.
 - CI runs `cargo-semver-checks` with all features against the published
-  crates.io 3.1.1 baseline. The baseline is explicit, not a floating latest
-  version. It must be in the current major, because the tool skips its lints
-  across a major change; move it when the first release of a new major is
-  published.
+  crates.io 3.1.1 baseline. The shared gate rejects a pin outside the root
+  package’s major before running the checker, which would otherwise skip
+  its lints. Move the explicit pin in `scripts/check_semver.py` to the first
+  published release of each new major.
   The check catches accidental breaks in Dutchy's own API, not egui upgrades,
   which remain a manual call. The local command is part of `scripts/check.sh`;
   see [development](https://github.com/skitsanos/dutchy-egui/blob/main/docs/development.md) for the tool installation.

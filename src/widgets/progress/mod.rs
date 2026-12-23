@@ -194,7 +194,7 @@ impl<'a> Progress<'a> {
                 },
             );
             if let Some(job) = job {
-                ui.add(egui::Label::new(job).wrap());
+                ui.add(crate::text::label(ui, job).wrap());
             }
         });
         crate::layout::gap_after(ui, space::SM);

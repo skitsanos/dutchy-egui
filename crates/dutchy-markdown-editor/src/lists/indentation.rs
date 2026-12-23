@@ -138,6 +138,29 @@ pub(super) fn exit_empty(text: &str, list: &[Item<'_>], i: usize) -> Edit {
         edit.range.end = follow(&mut shifted, text, list, i, body);
         edit.replacement = shifted.result;
     }
+    // CommonMark ends an empty item before a blank separator. Keep the
+    // first child directly below its new parent, preserving later gaps.
+    if item.parent.is_some()
+        && let Some(next) = list.get(i + 1)
+        && next.parent == item.parent
+        && text[item.line_end..next.start].trim().is_empty()
+        && text[item.line_end..next.start].matches('\n').count() > 1
+    {
+        let eol = super::newline(text, item);
+        if edit.range.end <= next.start {
+            edit.range.end = next.start;
+            edit.replacement.push_str(eol);
+        } else {
+            let first = edit.replacement.find('\n').unwrap() + 1;
+            let rest = &edit.replacement[first..];
+            let skip: usize = rest
+                .split_inclusive('\n')
+                .take_while(|line| line.trim().is_empty())
+                .map(str::len)
+                .sum();
+            edit.replacement.replace_range(first..first + skip, "");
+        }
+    }
     edit
 }
 

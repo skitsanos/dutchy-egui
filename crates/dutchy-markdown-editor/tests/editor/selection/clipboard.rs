@@ -188,3 +188,72 @@ fn plain_paste_and_paste_inside_a_label_stay_literal() {
     paste(&mut h, "- B\n- C");
     assert_eq!(h.state().text, "- Al- B\n- Cpha");
 }
+
+#[test]
+fn select_all_copies_source_after_repeated_selection_paint_and_undo() {
+    let source = format!(
+        "# Route\n\n{}\n\n1. Pier\n   - [ ] Bell\n2. Café",
+        "Café **east**. ".repeat(2600)
+    );
+    for (mode, scale) in [(Mode::Light, 1.), (Mode::Dark, 1.5)] {
+        let mut h = note(&source, mode, scale);
+        focus(&mut h);
+        command(&mut h, Key::A);
+        h.run_steps(3);
+        assert_eq!(clipboard(&mut h, Event::Copy), source);
+        h.event(Event::Text("Replacement".into()));
+        h.run();
+        assert_eq!(h.state().text, "Replacement");
+        command(&mut h, Key::Z);
+        assert_eq!(h.state().text, source);
+        command(&mut h, Key::A);
+        assert_eq!(clipboard(&mut h, Event::Copy), source);
+        h.check_accessibility();
+    }
+}
+
+#[test]
+fn cut_across_quotes_round_trips_the_exact_markdown() {
+    let source = "> 8. A\n> 9. B\n>    - child\n>> 1. Café\n>>    detail\n>> 2. D";
+    for reverse in [true, false] {
+        let mut h = select(source, "B\n>    - child\n>> 1. Ca", reverse);
+        let block = "> 9. B\n>    - child\n>> 1. Café\n>>    detail";
+        assert_eq!(clipboard(&mut h, Event::Copy), block);
+        assert_eq!(clipboard(&mut h, Event::Cut), block);
+        h.run();
+        assert_eq!(h.state().text, "> 8. A\n>> 1. D");
+        paste(&mut h, block);
+        assert_eq!(h.state().text, source);
+        command(&mut h, Key::Z);
+        assert_eq!(h.state().text, "> 8. A\n>> 1. D");
+    }
+}
+
+#[test]
+fn paste_quoted_subtrees_at_another_list_boundary() {
+    let mut h = before("> 1. A\n> 2. D", "D");
+    paste(&mut h, "> 8. B\n>    - child\n> 9. C");
+    assert_eq!(
+        h.state().text,
+        "> 1. A\n> 2. B\n>    - child\n> 3. C\n> 4. D"
+    );
+    let mut h = end("- End");
+    paste(&mut h, "> - A\n>   - child\n>> - B");
+    assert_eq!(h.state().text, "- End\n> - A\n>   - child\n>> - B");
+    let mut h = select("> 1. A\n> 2. B\n\n1. C\n2. D", "B\n\n1. C", true);
+    paste(&mut h, "- one\n- two");
+    assert_eq!(h.state().text, "> 1. A\n> 2. one\n> 3. two\n1. D");
+}
+
+#[test]
+fn quoted_paste_rebases_equal_size_replacements_and_nested_items() {
+    let mut h = select("> 4. A\n> 5. B\n> 6. C\n> 7. D", "B\n> 6. C", false);
+    paste(&mut h, "> 9. X\n> 10. Y\n>     note");
+    assert_eq!(h.state().text, "> 4. A\n> 5. X\n> 6. Y\n>    note\n> 7. D");
+    let mut h = end("> 1. A\n>    1. child");
+    paste(&mut h, "> 8. B\n>    - leaf\n> 9. C");
+    assert_eq!(
+        h.state().text,
+        "> 1. A\n>    1. child\n>    2. B\n>       - leaf\n>    3. C"
+    );
+}

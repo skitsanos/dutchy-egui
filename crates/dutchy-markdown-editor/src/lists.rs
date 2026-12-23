@@ -6,18 +6,24 @@ mod deletion;
 mod indentation;
 mod movement;
 mod numbering;
+mod quoted;
 mod selection;
+pub(crate) mod split;
 mod syntax;
 use super::commands::byte;
 pub(super) use clipboard::Cut;
+pub(super) use continuation::is_continuation;
 use dutchy_egui::egui::Event as Input;
 use dutchy_egui::egui::{
     Key, Modifiers, Ui,
     text::{CCursor, CCursorRange},
 };
 use indentation::indent;
-pub use numbering::renumber;
 use pulldown_cmark::{Event, Options, Tag};
+pub(super) use quoted::prefix as quote_prefix;
+pub use quoted::renumber;
+#[cfg(test)]
+pub(crate) use syntax::PARSED;
 pub(super) use syntax::Syntax;
 
 pub(super) struct Item<'a> {
@@ -265,6 +271,35 @@ fn first_key(events: &[Input]) -> Option<(usize, Key, Modifiers)> {
     }
 }
 
+// All other input needs only the already parsed Tab focus policy.
+pub(super) fn has_command(ui: &Ui, text: &str, selection: CCursorRange) -> bool {
+    ui.input(|input| {
+        input.events.iter().any(|e| match e {
+            Input::Copy | Input::Cut | Input::Paste(_) => true,
+            Input::Key {
+                key,
+                modifiers,
+                pressed: true,
+                ..
+            } => {
+                // Inside a word neither deletion can reach a list boundary.
+                if selection.is_empty() && matches!(key, Key::Backspace | Key::Delete) {
+                    let at = byte(text, selection.primary.index.0);
+                    if text[..at].ends_with(char::is_alphabetic)
+                        && text[at..].starts_with(char::is_alphabetic)
+                    {
+                        return false;
+                    }
+                }
+                matches!(key, Key::Tab | Key::Enter | Key::Backspace | Key::Delete)
+                    || (*modifiers == Modifiers::ALT
+                        && matches!(key, Key::ArrowUp | Key::ArrowDown))
+            }
+            _ => false,
+        })
+    })
+}
+
 /// Only capture Tab on actual Markdown list lines. Outside lists the native
 /// focus traversal (and literal Enter inside code fences) remains intact.
 pub fn input(
@@ -273,16 +308,32 @@ pub fn input(
     selection: CCursorRange,
     cut: &mut Option<Cut>,
 ) -> (bool, Option<Edit>) {
+    let at = byte(text, selection.as_sorted_char_range().start.0);
+    let start = line_start(text, at);
     if cut.is_some()
         && let Some(edit) = clipboard::restore(ui, text, cut)
     {
         return (true, Some(edit));
     }
+    if let Some(result) = quoted::boundary::input(ui, text, selection, start, at, cut) {
+        return result;
+    }
+    if quoted::prefix(&text[start..]).is_some() {
+        return quoted::input(ui, text, selection, start);
+    }
+    plain_input(ui, text, selection, cut, "")
+}
+
+fn plain_input(
+    ui: &Ui,
+    text: &str,
+    selection: CCursorRange,
+    cut: &mut Option<Cut>,
+    quote: &str,
+) -> (bool, Option<Edit>) {
     let at = byte(text, selection.as_sorted_char_range().start.0);
     let start = line_start(text, at);
-    if !text[start..].starts_with([' ', '\t', '-', '+', '*'])
-        && !text[start..].starts_with(|c: char| c.is_ascii_digit())
-    {
+    if !continuation::candidate(text, start) {
         return (false, None);
     }
     let list = parse_items(text, text, Some(start));
@@ -326,7 +377,7 @@ pub fn input(
         } else {
             selection::take(events, text, &list, i, selection)
         };
-        edit.or_else(|| continuation::take(events, text, &list, i, at, selection))
+        edit.or_else(|| continuation::take(events, text, &list, i, at, selection, quote))
     });
     (true, edit)
 }

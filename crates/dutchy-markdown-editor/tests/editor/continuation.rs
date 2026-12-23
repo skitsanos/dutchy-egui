@@ -78,14 +78,26 @@ fn live_continuation_aligns_with_the_rendered_label() {
         }
     }
     for (mode, scale) in [(Mode::Light, 1.0), (Mode::Dark, 2.0)] {
-        for source in ["- Label", "10) Label", "1. A\n   1. B\n      - [x] Label"] {
+        for source in [
+            "- Label",
+            "10) Label",
+            "1. A\n   1. B\n      - [x] Label",
+            "- Label\n  - Child\n\n  Detail",
+            "- Label\nDetail",
+            "1. A\n   - Label\nDetail",
+            "> - Label\n> Detail",
+            "> - Label\n>   - Child\n>\n>   Detail",
+            "1. A\n   1. Label\n      - Child\n\n      Detail",
+        ] {
             let mut h = note(source, mode, scale);
             focus(&mut h);
             command(&mut h, Key::A);
             press(&mut h, Key::ArrowRight);
-            line_break(&mut h);
-            h.event(Event::Text("Detail".into()));
-            h.run();
+            if !source.contains("Detail") {
+                line_break(&mut h);
+                h.event(Event::Text("Detail".into()));
+                h.run();
+            }
             let g = h
                 .output()
                 .shapes
@@ -200,7 +212,6 @@ fn continuation_tab_skips_fenced_code_and_unrelated_indentation() {
         "- A\n- B\n  ```\n  code",
         "- A\n- B\n\n      code",
         "text\n  detail",
-        "- A\n- B\nlazy",
     ] {
         let mut h = end(source);
         press(&mut h, Key::Tab);

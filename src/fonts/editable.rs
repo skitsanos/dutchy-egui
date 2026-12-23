@@ -1,75 +1,82 @@
-//! Text shaping may draw several characters with one glyph: `->` in body
-//! text, `ffi` in headings, `***` and `!=` in the code face. A text field
-//! measures and colours a selection one character at a time, so a word
-//! shaped that way is shaped again one character at a time. A layout section
-//! is one shaping run.
+//! egui paints selections one glyph per character. Preserve shaping on both
+//! sides of a ligature by breaking only the joins that hide selectable ink.
 use egui::{
     Galley, Ui,
     text::{ByteIndex, LayoutJob, LayoutSection},
 };
 use std::sync::Arc;
+use unicode_segmentation::UnicodeSegmentation as _;
 
-/// Lay out `job` for a text field, so that the caret and the selection follow
-/// single characters.
+/// Lay out editable or selectable text with separate ink and caret stops
+/// for ligatures such as `—>`, `ffi` and `!=`. Grapheme clusters stay intact.
+/// Kerning is retained within the runs on either side of each broken join.
 ///
-/// Words in which the font joined ASCII characters into one glyph lose that
-/// ligature. Every other word keeps its shaping, as does text outside ASCII:
-/// accents, emoji sequences and other scripts. Dutchy's own fields use this;
-/// call it from a custom [`egui::TextEdit::layouter`] in place of
-/// `Fonts::layout_job`. The job of the returned galley holds the sections
-/// that were laid out.
+/// Dutchy's fields use this pass. A custom [`egui::TextEdit::layouter`]
+/// can call it in place of `Fonts::layout_job`. The returned galley owns
+/// the adjusted layout sections.
 pub fn layout_editable(ui: &Ui, job: LayoutJob) -> Arc<Galley> {
-    let galley = ui.fonts_mut(|f| f.layout_job(job));
-    let cuts = cuts(galley.text(), &joined(&galley));
-    if cuts.is_empty() {
-        return galley;
+    let mut galley = ui.fonts_mut(|f| f.layout_job(job));
+    // Breaking one operator can expose an overlapping one (*** followed
+    // by / becomes */). Bound the work even for unusual host fonts.
+    for _ in 0..2 {
+        let cuts = cuts(&galley);
+        if cuts.is_empty() {
+            break;
+        }
+        let mut job = LayoutJob::clone(&galley.job);
+        split(&mut job, &cuts);
+        if job.sections.len() == galley.job.sections.len() {
+            break;
+        }
+        galley = ui.fonts_mut(|f| f.layout_job(job));
     }
-    let mut job = LayoutJob::clone(&galley.job);
-    split(&mut job, &cuts);
-    ui.fonts_mut(|f| f.layout_job(job))
+    galley
 }
 
-/// Byte offsets of the characters that were drawn by a neighbour's glyph.
-fn joined(galley: &Galley) -> Vec<usize> {
-    let mut chars = galley.text().char_indices();
-    let mut found = vec![];
+fn cuts(galley: &Galley) -> Vec<usize> {
+    let text = galley.text();
+    let mut chars = text.char_indices();
+    let mut cuts = vec![];
     for row in &galley.rows {
         for glyph in &row.glyphs {
-            // The galley holds one glyph for each character. Trust no offset
-            // if that ever stops being true.
-            let Some((at, c)) = chars.next().filter(|(_, c)| *c == glyph.chr) else {
+            // A cluster may repeat its base character in the glyph stream.
+            // Count source bytes even when a placeholder differs.
+            let Some((at, c)) = chars.next() else {
                 return vec![];
             };
-            if c.is_ascii_graphic() && glyph.uv_rect.is_nothing() {
-                found.push(at);
+            if glyph.chr == c && glyph.uv_rect.is_nothing() && visible(c) {
+                // Proportional faces emit zero-width continuations after the ink.
+                // The code face leaves full-width empty cells before the ink.
+                let cut = if glyph.advance_width == 0.0 {
+                    at
+                } else {
+                    at + c.len_utf8()
+                };
+                cuts.push(cut);
             }
         }
         if row.ends_with_newline {
             chars.next();
         }
     }
-    found
-}
-
-/// Every boundary inside the ASCII words that hold a joined character.
-fn cuts(text: &str, joined: &[usize]) -> Vec<usize> {
-    let bytes = text.as_bytes();
-    let mut cuts = vec![];
-    let mut done = 0;
-    for &at in joined {
-        if at < done {
-            continue;
-        }
-        let outside = |b: &u8| !b.is_ascii_graphic();
-        let start = bytes[..at].iter().rposition(outside).map_or(0, |i| i + 1);
-        let end = bytes[at..]
-            .iter()
-            .position(outside)
-            .map_or(bytes.len(), |i| at + i);
-        cuts.extend(start + 1..end);
-        done = end;
+    cuts.dedup();
+    cuts.retain(|&at| at > 0 && at < text.len());
+    if !cuts.is_empty() && !text.is_ascii() {
+        let mut boundaries = text.grapheme_indices(true).map(|(at, _)| at).peekable();
+        cuts.retain(|cut| {
+            while boundaries.next_if(|at| at < cut).is_some() {}
+            boundaries.peek() == Some(cut)
+        });
     }
     cuts
+}
+
+// Format controls deliberately have no ink. In particular Markdown hides
+// source delimiters with word joiners.
+fn visible(c: char) -> bool {
+    !c.is_whitespace()
+        && !c.is_control()
+        && !matches!(c, '\u{ad}' | '\u{200b}'..='\u{200f}' | '\u{202a}'..='\u{202e}' | '\u{2060}'..='\u{206f}' | '\u{feff}')
 }
 
 /// Start a new section at each of the ascending `cuts`.
@@ -141,11 +148,18 @@ mod tests {
             (MONO, "::www.example.org//path"),
             (BODY, "a -> b and c <-- d"),
             (BODY, "x->y => z"),
+            (BODY, "a —> b <— c"),
             (HEAD, "Office attic shuffle"),
         ] {
             for scale in [1.0, 1.5, 2.0] {
                 let galley = galley(text, face, scale);
-                assert_eq!(joined(&galley), [], "{text:?} at {scale}");
+                assert!(
+                    galley.rows[0]
+                        .glyphs
+                        .iter()
+                        .all(|g| g.chr.is_whitespace() || !g.uv_rect.is_nothing()),
+                    "{text:?} at {scale}"
+                );
                 let stops = stops(&galley);
                 assert!(stops.windows(2).all(|w| w[0] < w[1]), "{text:?} {stops:?}");
             }
@@ -174,13 +188,13 @@ mod tests {
     }
 
     #[test]
-    fn only_words_with_a_shared_glyph_are_split() {
+    fn only_shared_glyph_boundaries_are_split() {
         let plain = "Plain words, kept (whole) in 1 run.";
         for face in [MONO, BODY, HEAD] {
             assert_eq!(galley(plain, face, 1.0).job.sections.len(), 1);
         }
-        // `a`, `!`, `=`, then `b` with the untouched remainder.
-        assert_eq!(galley("a!=b kept", MONO, 1.0).job.sections.len(), 4);
+        // Only the boundary between ! and = needs to break.
+        assert_eq!(galley("a!=b kept", MONO, 1.0).job.sections.len(), 2);
     }
 
     #[test]
@@ -225,5 +239,40 @@ mod tests {
         assert!(job.sections.iter().all(|s| s.format == whole.format));
         let spaces: Vec<f32> = job.sections.iter().map(|s| s.leading_space).collect();
         assert_eq!(spaces, [4.0, 0.0, 0.0]);
+    }
+
+    #[test]
+    fn unrelated_pairs_keep_their_kerning_inside_the_same_word() {
+        for scale in [1.0, 1.5, 2.0] {
+            for (face, text) in [(BODY, "AV->To"), (BODY, "AV—>To"), (HEAD, "AVffiTo")] {
+                let shaped = galley(text, face, scale);
+                let row = &shaped.rows[0];
+                assert_eq!(
+                    row.glyphs[0].advance_width,
+                    galley("AV", face, scale).rows[0].glyphs[0].advance_width,
+                    "{text}"
+                );
+                assert_eq!(
+                    row.glyphs[row.glyphs.len() - 2].advance_width,
+                    galley("To", face, scale).rows[0].glyphs[0].advance_width,
+                    "{text}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn mixed_clusters_do_not_hide_a_later_ligature() {
+        let prefix = "e\u{301}🇳🇱1\u{fe0f}\u{20e3}👨‍👩‍👧‍👦";
+        let text = format!("{prefix}AV—>To");
+        let g = galley(&text, BODY, 1.);
+        let cuts: Vec<_> = g
+            .job
+            .sections
+            .iter()
+            .skip(1)
+            .map(|s| s.byte_range.start.0)
+            .collect();
+        assert_eq!(cuts, [text.find('>').unwrap()]);
     }
 }

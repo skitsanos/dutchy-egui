@@ -61,7 +61,7 @@ pub(super) fn show<K>(
                                 .weight(Weight::Medium)
                                 .layout_job(&Theme::from_context(ui.ctx()), content_width);
                             job.wrap.break_anywhere = true;
-                            ui.add(egui::Label::new(job).wrap());
+                            ui.add(crate::text::label(ui, job).wrap());
                             ui.add(
                                 Text::new(file_size(item.bytes))
                                     .family(Family::Mono)

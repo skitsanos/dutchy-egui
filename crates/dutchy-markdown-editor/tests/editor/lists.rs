@@ -340,10 +340,12 @@ fn source_deletions_and_live_prose_edits_leave_manual_numbers_alone() {
 }
 
 mod backspace;
+mod boundaries;
 mod continuation;
 mod delete;
 mod markers;
 mod selection;
+mod structures;
 
 #[test]
 fn batched_input_rebases_split_children() {
@@ -369,4 +371,25 @@ fn batched_input_rebases_split_children() {
         command(&mut h, Key::Z);
         assert_eq!(h.state().text, source);
     }
+}
+
+#[test]
+fn commands_after_a_long_unicode_prefix_preserve_the_other_blocks() {
+    let prefix = "A **café** on the canal.\n\n".repeat(180);
+    let mut h = end(&format!("{prefix}9. Parent\n   1. First\n10. Next"));
+    press(&mut h, Key::Tab);
+    assert_eq!(
+        h.state().text,
+        format!("{prefix}9. Parent\n   1. First\n   2. Next")
+    );
+    press(&mut h, Key::Enter);
+    assert_eq!(
+        h.state().text,
+        format!("{prefix}9. Parent\n   1. First\n   2. Next\n   3. ")
+    );
+    command(&mut h, Key::Z);
+    assert_eq!(
+        h.state().text,
+        format!("{prefix}9. Parent\n   1. First\n   2. Next")
+    );
 }

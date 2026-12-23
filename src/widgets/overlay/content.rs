@@ -99,7 +99,7 @@ fn header(ui: &mut Ui, root: Id, config: &Config<'_>) -> (bool, Id) {
                             } else {
                                 Sense::focusable_noninteractive()
                             };
-                            let response = ui.add(egui::Label::new(job).sense(sense));
+                            let response = ui.add(crate::text::label(ui, job).sense(sense));
                             ui.ctx().accesskit_node_builder(response.id, |node| {
                                 node.set_role(egui::accesskit::Role::Heading);
                                 node.set_level(2);
