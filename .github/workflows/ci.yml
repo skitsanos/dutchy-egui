@@ -9,8 +9,10 @@ on:
 permissions:
   contents: read
 
+# A new pull request push replaces the running check. Each push to main keeps
+# its own run, so every release commit gets a result.
 concurrency:
-  group: qualification-${{ github.workflow }}-${{ github.ref }}
+  group: qualification-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 env:
@@ -20,9 +22,44 @@ env:
   CARGO_PROFILE_TEST_DEBUG: '0'
 
 jobs:
+  lint:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    env:
+      # renovate: datasource=github-release-attachments depName=rhysd/actionlint
+      ACTIONLINT_VERSION: v1.7.12
+      ACTIONLINT_SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+      # Update by hand: Renovate cannot map digests for this tag format.
+      CARGO_AUDIT_VERSION: v0.23.0
+      CARGO_AUDIT_SHA256: b77993532b253fcbf550996d7716465ec3d734d4e74e7f87bfb65a19add0fb59
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install actionlint
+        run: >-
+          .github/install-tool.sh
+          "https://github.com/rhysd/actionlint/releases/download/$ACTIONLINT_VERSION/actionlint_${ACTIONLINT_VERSION#v}_linux_amd64.tar.gz"
+          "$ACTIONLINT_SHA256" actionlint
+      - name: Install cargo-audit
+        run: >-
+          .github/install-tool.sh
+          "https://github.com/rustsec/rustsec/releases/download/cargo-audit/$CARGO_AUDIT_VERSION/cargo-audit-x86_64-unknown-linux-gnu-$CARGO_AUDIT_VERSION.tgz"
+          "$CARGO_AUDIT_SHA256" cargo-audit
+      - name: Workflow lint
+        run: actionlint
+      - name: Shell script lint
+        run: git ls-files -z '*.sh' | xargs -0 shellcheck
+      - name: Security advisories
+        run: cargo-audit audit
+
   quality:
     runs-on: ubuntu-26.04
     timeout-minutes: 45
+    env:
+      # renovate: datasource=github-release-attachments depName=obi1kenobi/cargo-semver-checks
+      SEMVER_CHECKS_VERSION: v0.51.0
+      SEMVER_CHECKS_SHA256: cacadafaa5cd27ae6d05a74a103266917ebab4c5e43c898360e177d4fbf06a65
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,8 +101,15 @@ jobs:
           done
       - name: Install repository Rust toolchain
         run: rustup show
+      - name: Dependency build cache
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          save-if: ${{ github.ref == 'refs/heads/main' }}
       - name: Install SemVer checker
-        run: cargo install cargo-semver-checks --version 0.51.0 --locked
+        run: >-
+          .github/install-tool.sh
+          "https://github.com/obi1kenobi/cargo-semver-checks/releases/download/$SEMVER_CHECKS_VERSION/cargo-semver-checks-x86_64-unknown-linux-gnu.tar.gz"
+          "$SEMVER_CHECKS_SHA256" cargo-semver-checks
       - name: Tests, linters, feature matrix and crate archive
         run: bash scripts/check.sh
 

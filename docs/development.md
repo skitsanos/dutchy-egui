@@ -33,13 +33,21 @@ only with provenance and notices.
 cargo fmt --all --check
 cargo test --all-features
 cargo test --no-default-features
+cargo test -p dutchy-markdown-editor --all-features
 cargo clippy --all-targets -- -D warnings
 cargo clippy --all-targets --all-features -- -D warnings
 cargo clippy --all-targets --no-default-features -- -D warnings
+cargo clippy --lib --no-default-features -- -D warnings
+cargo clippy -p dutchy-markdown-editor --all-targets -- -D warnings
 RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --all-features
 cargo check --lib --all-features --target wasm32-unknown-unknown
 cargo check --lib --no-default-features --target wasm32-unknown-unknown
 ```
+
+The Showcase uses `dutchy-markdown-editor`, a development dependency that
+turns the `markdown` feature on. Tests, examples and `--all-targets` checks
+therefore always include Markdown, even with `--no-default-features`. Only the
+`--lib` checks build Dutchy without it ([DS-176](issues/DS-176.md)).
 
 Rendering tests need a WGPU-capable adapter; software Vulkan works on Linux.
 Review changes at multiple themes and scales. Update only intentional
@@ -100,7 +108,8 @@ When preparing a new major, plan how to establish its first published
 baseline before changing the version. Until a same-major release exists
 on crates.io, the registry comparison cannot pass. Update `BASELINE` in
 `scripts/check_semver.py` and both guides when the new baseline is available.
-Keep the tool pin in CI and this install command aligned when upgrading it.
+Keep the tool pin in CI and this install command aligned when upgrading it;
+Renovate updates both in one pull request.
 
 `python3 scripts/check_api.py` fails when a public enum, or a
 struct with only public fields, is neither `#[non_exhaustive]` nor kept
@@ -112,8 +121,12 @@ checkout; `cargo package` warns once for each unpackaged target, as expected.
 
 The repository's `.github/workflows/ci.yml` runs the gate on Ubuntu with
 software Vulkan and separately checks the library on macOS and Windows. It
-uses read-only repository permissions and a pinned official checkout action;
-no registry publication is performed. Native interaction remains a separate
+uses read-only repository permissions and actions pinned by commit;
+no registry publication is performed. A lint job runs actionlint, shellcheck
+and `cargo audit`, which fails on known vulnerabilities and only warns about
+unmaintained crates. `.github/install-tool.sh` downloads each release binary
+and verifies its pinned SHA-256. Pushes to main save the dependency build
+cache; pull requests only read it. Native interaction remains a separate
 check. Rendering tests that include platform key labels explicitly select macOS
 formatting to keep their image baselines deterministic across hosts.
 Baselines are rendered with macOS Metal and compared strictly there; refresh

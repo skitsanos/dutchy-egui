@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail when a public type could only grow in a major release.
 
-docs/versioning.md keeps Dutchy on 1.x. A new variant on an exhaustive enum,
+docs/versioning.md defines what a major release is. A new variant on an exhaustive enum,
 or a new field on a struct whose fields are all public, breaks host code, so
 such types carry #[non_exhaustive] unless docs/versioning.md keeps
 them exhaustive. Structs with a private field are already extensible.

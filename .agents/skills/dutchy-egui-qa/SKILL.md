@@ -37,12 +37,18 @@ from a compile error or an unavailable test environment.
 
 ## Run checks
 
-From the repository root, run the focused suites relevant to the change in
-both feature profiles. For example:
+From the repository root, run the focused suites relevant to the change. The
+script runs library suites in both feature profiles and also accepts suites of
+the `dutchy-markdown-editor` companion. For example:
 
 ```sh
 bash .agents/skills/dutchy-egui-qa/scripts/verify.sh chip
+bash .agents/skills/dutchy-egui-qa/scripts/verify.sh editor viewport
 ```
+
+Tests always build with the `markdown` feature because the companion turns it
+on. For a change to feature gates, also run
+`cargo clippy --lib --no-default-features -- -D warnings`.
 
 For a full qualification, call the same script with no test names. It delegates
 to `scripts/check.sh`, the gate shared with CI. Build or render evidence still

@@ -3,5 +3,36 @@
   "extends": [
     "config:recommended"
   ],
-  "automerge": false
+  "automerge": false,
+  "packageRules": [
+    {
+      "description": "egui crates release together and must stay on one version",
+      "matchPackageNames": ["egui", "eframe", "egui_kittest"],
+      "groupName": "egui"
+    },
+    {
+      "description": "Keep the CI pin and the documented install command aligned",
+      "matchDepNames": ["obi1kenobi/cargo-semver-checks", "cargo-semver-checks"],
+      "groupName": "cargo-semver-checks"
+    }
+  ],
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Release binaries pinned by version and SHA-256 in CI",
+      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
+      "matchStrings": [
+        "# renovate: datasource=(?<datasource>\\S+) depName=(?<depName>\\S+)\\s+\\w+_VERSION: (?<currentValue>\\S+)\\s+\\w+_SHA256: (?<currentDigest>[a-f0-9]{64})"
+      ]
+    },
+    {
+      "customType": "regex",
+      "description": "SemVer checker install command in the development guide",
+      "managerFilePatterns": ["/^docs/development\\.md$/"],
+      "matchStrings": [
+        "cargo install (?<depName>cargo-semver-checks) --version (?<currentValue>\\S+)"
+      ],
+      "datasourceTemplate": "crate"
+    }
+  ]
 }
