@@ -150,8 +150,6 @@ fn unicode_arrows_keep_separate_caret_stops_in_fields() {
 fn selectable_text_and_code_expose_individual_glyphs() {
     use dutchy_egui::{Accent, CodeBlock, Mode, Text};
     for (mode, scale) in [(Mode::Light, 1.0), (Mode::Dark, 2.0)] {
-        let mut editor = dutchy_markdown_editor::MarkdownEditor::new("editor");
-        let mut source = String::from("Editor AV—>To");
         let mut h = Harness::builder()
             .with_size([520.0, 640.0])
             .with_pixels_per_point(scale)
@@ -160,7 +158,6 @@ fn selectable_text_and_code_expose_individual_glyphs() {
                 ui.add(Text::new("Label AV—>To"));
                 ui.add(Text::heading("Office").uppercase(false));
                 ui.add(CodeBlock::new("ops", "a != b ***").wrap(true));
-                editor.show(ui, &mut source);
                 #[cfg(feature = "markdown")]
                 dutchy_egui::Markdown::new("sample", "Markdown <— text").show(ui);
             });
@@ -168,7 +165,6 @@ fn selectable_text_and_code_expose_individual_glyphs() {
         let galleys = common::galleys(&h.output().shapes);
         for text in [
             "Label AV—>To",
-            "Editor AV—>To",
             "Office",
             "a != b ***",
             #[cfg(feature = "markdown")]

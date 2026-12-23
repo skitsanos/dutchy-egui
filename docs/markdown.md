@@ -108,7 +108,7 @@ Nested tables inside lists wrap at the item width.
 
 The unpublished `dutchy-markdown-editor` workspace crate adds continuous editing
 without adding an editor to the base library's runtime dependencies. Run
-`cargo run --example showcase` and choose **Markdown Editor**, or run
+`cargo run -p dutchy-showcase` and choose **Markdown Editor**, or run
 `cargo run -p dutchy-markdown-editor --example notebook`.
 
 The [keyboard shortcut reference](https://github.com/skitsanos/dutchy-egui/blob/main/crates/dutchy-markdown-editor/SHORTCUTS.md)

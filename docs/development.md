@@ -34,20 +34,23 @@ cargo fmt --all --check
 cargo test --all-features
 cargo test --no-default-features
 cargo test -p dutchy-markdown-editor --all-features
+cargo test -p dutchy-showcase --all-features
 cargo clippy --all-targets -- -D warnings
 cargo clippy --all-targets --all-features -- -D warnings
 cargo clippy --all-targets --no-default-features -- -D warnings
 cargo clippy --lib --no-default-features -- -D warnings
 cargo clippy -p dutchy-markdown-editor --all-targets -- -D warnings
+cargo clippy -p dutchy-showcase --all-targets --all-features -- -D warnings
 RUSTDOCFLAGS='-D warnings' cargo doc --no-deps --all-features
 cargo check --lib --all-features --target wasm32-unknown-unknown
 cargo check --lib --no-default-features --target wasm32-unknown-unknown
 ```
 
-The Showcase uses `dutchy-markdown-editor`, a development dependency that
-turns the `markdown` feature on. Tests, examples and `--all-targets` checks
-therefore always include Markdown, even with `--no-default-features`. Only the
-`--lib` checks build Dutchy without it ([DS-176](issues/DS-176.md)).
+The Showcase is its own unpublished crate, `crates/dutchy-showcase`, and holds
+the tests that open its pages. The library must not depend on it or on
+`dutchy-markdown-editor`: both turn the `markdown` feature on, and Cargo would
+then include Markdown in the library's `--no-default-features` tests
+([DS-176](issues/DS-176.md)).
 
 Rendering tests need a WGPU-capable adapter; software Vulkan works on Linux.
 Review changes at multiple themes and scales. Update only intentional

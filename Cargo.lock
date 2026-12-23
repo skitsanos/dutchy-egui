@@ -752,7 +752,6 @@ checksum = "d8b14ccef22fc6f5a8f4d7d768562a182c04ce9a3b3157b91390b52ddfdf1a76"
 name = "dutchy-egui"
 version = "3.1.2"
 dependencies = [
- "dutchy-markdown-editor",
  "eframe",
  "egui",
  "egui_kittest",
@@ -772,6 +771,18 @@ dependencies = [
  "eframe",
  "egui_kittest",
  "pulldown-cmark",
+]
+
+[[package]]
+name = "dutchy-showcase"
+version = "1.0.0"
+dependencies = [
+ "dutchy-egui",
+ "dutchy-markdown-editor",
+ "eframe",
+ "egui",
+ "egui_kittest",
+ "rfd",
 ]
 
 [[package]]

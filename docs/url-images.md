@@ -96,7 +96,7 @@ the native live-provider check does not establish browser compatibility.
 ## Showcase
 
 ```sh
-cargo run --example showcase --features url-images
+cargo run -p dutchy-showcase --features url-images
 ```
 
 On Images, Galleries or Lightboxes, select **Use Picsum photos**. The switch is

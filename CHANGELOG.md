@@ -4,9 +4,10 @@
 
 No library change.
 
-- The quality gate also lints the library with default features off. Tests
-  still build with Markdown on, because the Showcase depends on the Markdown
-  editor companion (DS-176).
+- The Showcase is now a workspace crate. Run it from a checkout with
+  `cargo run -p dutchy-showcase --all-features`.
+- The quality gate tests the library without Markdown again. Since 2.2.0 those
+  tests had been built with Markdown on (DS-176).
 - CI lints workflows and shell scripts, checks dependencies for security
   advisories, caches dependency builds and installs its tools from
   checksum-verified release binaries.

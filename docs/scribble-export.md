@@ -151,7 +151,7 @@ PNG/JPEG independently.
 
 ## Showcase and reference
 
-Run `cargo run --example showcase --features png-export` and choose Scribble.
+Run `cargo run -p dutchy-showcase --features png-export` and choose Scribble.
 The host owns drawing/history, accent/width choices, transparent/paper exports,
 sample data and a shared read-only view. Preview/raster encoding and file writes
 run on a worker; native rfd Save As runs on the UI thread. The host activates the window and defers focus return until the

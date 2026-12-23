@@ -20,10 +20,12 @@
   - `cargo test --all-features`
   - `cargo test --no-default-features`
   - `cargo test -p dutchy-markdown-editor --all-features`
+  - `cargo test -p dutchy-showcase --all-features`
   - `cargo clippy --all-targets -- -D warnings`
   - `cargo clippy --all-targets --all-features -- -D warnings`
   - `cargo clippy --all-targets --no-default-features -- -D warnings`
   - `cargo clippy --lib --no-default-features -- -D warnings`
   - `cargo clippy -p dutchy-markdown-editor --all-targets -- -D warnings`
+  - `cargo clippy -p dutchy-showcase --all-targets --all-features -- -D warnings`
 - Verify the renderer at multiple display scales and themes. Use meaningful interaction tests and focused rendering checks; do not claim browser/native parity from compilation alone.
 - In the repository checkout, use `.agents/skills/dutchy-egui-qa/SKILL.md` for component QA, regression verification, and release qualification.

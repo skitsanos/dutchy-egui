@@ -75,12 +75,11 @@ without leaving an empty glyph can still share selection ink.
 From a repository checkout, run the native Showcase.
 
 ```sh
-cargo run --example showcase --all-features
+cargo run -p dutchy-showcase --all-features
 ```
 
-The showcase requires bundled fonts; its Markdown page appears when `markdown`
-is enabled. Disable default features and enable only `bundled-fonts` for the
-parser-free showcase. It uses Glow; rendering tests use WGPU.
+The Showcase always includes the bundled fonts and Markdown; `url-images` and
+`png-export` stay optional. It uses Glow; rendering tests use WGPU.
 The library is renderer-independent. Media pages start with original offline
 artwork; select **Use Picsum photos** to request online samples, and **Reload
 photos** for an explicit cache refresh. File browsing and drawing Save As are

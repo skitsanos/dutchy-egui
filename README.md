@@ -74,7 +74,7 @@ Run the native showcase from a repository checkout to browse every component
 in all accents, both modes and with reduced motion.
 
 ```sh
-cargo run --example showcase --all-features
+cargo run -p dutchy-showcase --all-features
 ```
 
 DutchyTodo, the first [example application](docs/example-applications.md), is a

@@ -2,7 +2,7 @@
 mod common;
 #[path = "common/media.rs"]
 mod media;
-#[path = "../examples/showcase/gallery/media/pending.rs"]
+#[path = "../crates/dutchy-showcase/src/gallery/media/pending.rs"]
 mod pending;
 use dutchy_egui::{Image, ImageAspect, Theme};
 use egui::{Context, RawInput, Rect, ViewportId, accesskit::Role, pos2, vec2};

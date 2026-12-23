@@ -1,6 +1,6 @@
 # Example applications
 
-The showcase is the component gallery. Scenario applications under `examples/`
+The Showcase (`crates/dutchy-showcase`) is the component gallery. Scenario applications under `examples/`
 prove that the library composes under realistic, application-owned state,
 show hosts how to structure that state, and surface the gaps that feed the
 [component roadmap](component-roadmap.md). Each application is small enough
@@ -16,7 +16,7 @@ to read in one sitting and complete enough to feel like a product.
   `cargo run --example dutchy_todo --all-features` and so on. Files follow the
   400-line soft cap and the cognitive-complexity threshold.
 - **Dependencies.** No new runtime dependency. Example-only crates are
-  dev-dependencies, as `rfd` already is for the showcase. DutchyAgent reuses
+  dev-dependencies, as `rfd` is for DutchyTodo. DutchyAgent reuses
   `ehttp` with streaming and adds `serde_json` for request/response bodies.
   Verify current versions when adding or upgrading. No async runtime: network
   callbacks post to a bounded `std::sync::mpsc` channel and request a repaint.
