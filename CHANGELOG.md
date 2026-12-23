@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.1.3 — 2026-12-23
 
 No library change.
 
