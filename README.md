@@ -89,25 +89,27 @@ DutchyMail sketches a three-pane mail client: `cargo run --example dutchy_mail -
 
 ## What is inside
 
-- **Actions:** Button, IconButton, ToggleButton, Toolbar, Kbd.
-- **Forms:** Field with validation, Input, Textarea, Checkbox, RadioGroup,
-  Switch, Segmented, OptionTileGroup, Select, SearchableSelect, Combobox,
-  SearchInput, Slider, RangeSlider, NumberInput, DatePicker, TimePicker,
-  ColorPicker, ThemePicker.
-- **Surfaces and feedback:** Card, Alert, Badge, Stat and StatsGrid,
-  Activity, BackgroundTasks, EmptyState, Progress, Skeleton, Spinner,
-  Toasts, Tooltip.
+- **Actions:** Button, IconButton, ToggleButton, SplitButton, Toolbar, Kbd.
+- **Commands:** CommandRegistry for shared actions and shortcuts, KeyRecorder,
+  CommandPalette and a fuzzy scorer.
+- **Forms:** Field with validation, Input, Textarea, InlineEdit, PathInput,
+  Checkbox, RadioGroup, Switch, Segmented, OptionTileGroup, Select,
+  SearchableSelect, MultiSelect, Combobox, SearchInput, TagInput, Slider,
+  RangeSlider, NumberInput, DatePicker, TimePicker, ColorPicker, ThemePicker.
+- **Surfaces and feedback:** Card, Alert, Badge, Chip and FilterChipGroup,
+  Avatar, Stat and StatsGrid, Sparkline, Activity, BackgroundTasks,
+  EmptyState, Progress, Skeleton, Spinner, Toasts, Tooltip, StatusBar.
 - **Navigation and disclosure:** Accordion, Tabs, Sidebar, Menu, MenuBar,
-  Dropdown, CommandPalette, Breadcrumbs, Pagination, Stepper.
+  Dropdown, Breadcrumbs, Pagination, Stepper.
 - **Overlays:** Modal and Drawer with native modality and focus return;
   ConfirmDialog, AlertDialog and PromptDialog presets; Popover for
   anchored panels.
-- **Data and media:** DataTable, DescriptionList, Image, Gallery, Lightbox,
-  MediaCard, FileUpload with drag and drop, and the Scribble drawing canvas
-  with SVG and PNG export.
+- **Data and media:** List and TreeView with virtualized rows, DataTable,
+  DescriptionList, Image, Gallery, Lightbox, MediaCard, FileUpload with drag
+  and drop, and the Scribble drawing canvas with SVG and PNG export.
 - **Documentation:** Markdown and CodeBlock with native links and copy.
-- **Layout and typography:** Container, Flex, ResponsiveGrid, Text, and design
-  tokens for color, spacing, borders, control sizes and motion.
+- **Layout and typography:** Container, Flex, ResponsiveGrid, SplitPane, Text,
+  and design tokens for color, spacing, borders, control sizes and motion.
 
 Supported scope and remaining limits for each group are recorded in the
 [coverage matrix](docs/coverage.md).

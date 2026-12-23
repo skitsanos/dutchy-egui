@@ -6,6 +6,7 @@ Start with [setup, themes and fonts](getting-started.md) and the
 ## Component guides
 
 - [Forms and validation](forms.md), [form primitives](form-primitives.md),
+  [chips, filter chips, TagInput and MultiSelect](chips.md),
   [color picker](color-picker.md), [MediaCard and SearchInput](media-card-search-input.md)
 - [IconButton, ToggleButton and Toolbar](actions-toolbars.md)
 - [Markdown and CodeBlock](markdown.md)
@@ -28,8 +29,8 @@ Start with [setup, themes and fonts](getting-started.md) and the
 
 ## Examples
 
-[Example applications](example-applications.md) describes DutchyTodo and the
-planned examples. [DutchyAgent](dutchy-agent.md) demonstrates OpenAI and
+[Example applications](example-applications.md) describes DutchyTodo and
+DutchyMail, and the planned DutchyDash. [DutchyAgent](dutchy-agent.md) demonstrates OpenAI and
 offline chat with Markdown and code copy. DutchyMail sketches a three-pane mail
 client from TreeView, List, SplitPane, StatusBar and Avatar.
 

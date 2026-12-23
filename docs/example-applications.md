@@ -46,11 +46,10 @@ The smallest complete application and the tutorial companion to
 [getting started](getting-started.md).
 
 - **Scope.** Projects in a sidebar with task counts (Badge); a task list with
-  Checkbox completion, title and notes editing in a Drawer (InlineEdit when it
-  lands), DatePicker due dates, priority Badges, Segmented filter for all,
+  Checkbox completion, title and notes editing in a Drawer, DatePicker due dates, priority Badges, Segmented filter for all,
   active and done, SearchInput, completion Progress and Stats, EmptyState per
   filter, Toast with undo for delete and complete, Kbd hints, and a Modal
-  confirmation when deleting a project (Dialog preset when it lands).
+  confirmation when deleting a project.
 - **Keyboard.** N creates by default, Enter edits, Space toggles, Delete removes,
   Escape closes editors; focus returns to the list row. Command/Control+F
   searches, Command/Control+K opens command discovery and a Shortcuts drawer
@@ -104,8 +103,8 @@ offline mock to the Markdown and CodeBlock composition.
 ## DutchyMail
 
 A three-pane mail client over a fictional in-memory mailbox. It replaces the
-generic file and record explorer as the demonstration of the command-plumbing
-and workbench milestones, so it follows them.
+generic file and record explorer as the demonstration of shared commands
+and the workbench components.
 
 - **Scope.** A folder TreeView with unread Badges; a virtualized message List
   with selection, unread weight and thousands of generated messages; a
@@ -132,7 +131,7 @@ and workbench milestones, so it follows them.
   Shift+F10 on a focused message for context actions. An unselected row targets
   only that message, while a selected row targets the selected group. Panes
   return intents that the frame applies, because nested SplitPane closures
-  cannot share a mutable model. Skeleton loading comes next.
+  cannot share a mutable model. It has no Skeleton loading yet.
 - **Optional icons.** Run
   `DUTCHY_MAIL_ICONS=phosphor cargo run --example dutchy_mail --all-features`
   to use the bundled Phosphor glyphs for Compose, Archive, Delete and
@@ -142,8 +141,8 @@ and workbench milestones, so it follows them.
 
 ## DutchyDash
 
-An operations dashboard of fictional service metrics, demonstrating the
-dashboards milestone. The Showcase **Sparklines** page previews it with
+An operations dashboard of fictional service metrics, planned with the
+[dashboard charts](component-roadmap.md). The Showcase **Sparklines** page previews it with
 [Sparkline](sparkline.md), Stats and a DataTable of service health.
 
 - **Scope.** Stats grid with trends; sparkline, bar, donut, gauge and calendar
@@ -162,11 +161,7 @@ Preferences live inside each application as a settings Drawer, adopting
 [ThemePicker](theme-picker.md), KeyRecorder and [PathInput](forms.md#path-input)
 where needed.
 
-## Order
+## Next
 
-1. Workbench releases: editing helpers next to [List](lists.md),
-   [TreeView](tree-view.md), [SplitPane](split-pane.md) and
-   [InlineEdit](inline-edit.md); the DutchyMail sketch composes them.
-2. DutchyDash together with the dashboards milestone.
-
-Each lands in its own release with its ledger ticket and README line.
+DutchyDash follows with the dashboard charts. It lands in its own release with a
+ledger ticket and a README line.

@@ -21,7 +21,8 @@ stateful controls take stable IDs. Theme updates don't reinstall fonts.
 Sorting, filtering, upload transport and async validation belong to the host.
 Repaint only while a visible animation needs it.
 
-egui is the only required runtime dependency. The default `markdown` feature
+egui and `unicode-segmentation`, which egui already uses, are the only required
+runtime dependencies. The default `markdown` feature
 adds pulldown-cmark without default features; `url-images` adds ehttp and
 image; `png-export` adds image alone. eframe and egui_kittest are development
 dependencies. Implement small helpers locally, and adapt compatible MIT code

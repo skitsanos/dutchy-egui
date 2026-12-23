@@ -1,8 +1,8 @@
 # Getting started
 
 Dutchy is an egui library. Applications own values, selection, visibility,
-navigation and action execution. The core UI dependency is egui; the default
-`markdown` feature adds its parser. eframe and egui_kittest are development-only.
+navigation and action execution. The library builds on egui and shares its
+`unicode-segmentation` dependency; the default `markdown` feature adds a parser. eframe and egui_kittest are development-only.
 No web checkout is required.
 
 Add Dutchy to your Cargo project.

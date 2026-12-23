@@ -31,11 +31,12 @@ extensions work: PNG/JPEG signatures determine the codec. Redirects follow the
 transport's policy. Non-2xx responses and invalid/unsupported content become
 `ImageStatus::Failed`; the product UI presents its existing retry affordance.
 
-The integration is original repository-owned code over ehttp **0.7.3** and image
+The integration is original repository-owned code over ehttp **0.8.0** and image
 **0.25.10**. No widget/helper crate is added. This feature adds only the HTTP
 transport and image codec dependencies; the independent default `markdown`
-feature adds its parser. Disable all default
-and optional features for an egui-only direct runtime dependency set.
+feature adds its parser. With all default and optional features disabled, the
+direct runtime dependencies are egui and `unicode-segmentation`, which egui
+already uses.
 The integration handles HTTP(S) textures only; file paths, SVG, byte sources,
 authenticated request configuration and additional formats need host loaders.
 Give included bytes a non-HTTP URI such as `bytes://logo.png` so they remain
@@ -82,7 +83,7 @@ On native platforms ehttp fetches and decodes on its worker thread; uploading th
 finished texture happens in egui's UI pass. A decoder panic is caught on that
 thread and reported as the failure "Image decoder failed", so retry stays
 available; on wasm a panic aborts the page. `response_body_timeout` defaults to
-30 seconds for native response-body reads. In ehttp 0.7.3 it does **not** bound
+30 seconds for native response-body reads. In ehttp 0.8.0 it does **not** bound
 connection establishment/headers and is ignored by browser fetches. A stalled
 transport may therefore retain a concurrency slot. Applications needing strict
 end-to-end deadlines, transport cancellation or authenticated requests should

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+No library change.
+
+- The README lists every shipped component and has current screenshots. The
+  guides give the correct ehttp version and required dependencies, the index
+  links the Chips guide, and the roadmap covers only open work.
+
 ## 3.1.3 — 2026-12-23
 
 No library change.

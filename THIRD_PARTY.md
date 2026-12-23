@@ -51,7 +51,7 @@ The default `markdown` feature adds
 MIT-licensed pulldown-cmark 0.13.6 with default features off. Its parser uses
 bitflags and unicase (MIT OR Apache-2.0), plus memchr (Unlicense OR MIT). The
 Markdown renderer and CodeBlock are repository-owned. Optional `url-images`
-adds ehttp 0.7.3 (HTTP transport) and image 0.25.10 (PNG/JPEG codecs). Independent
+adds ehttp 0.8.0 (HTTP transport) and image 0.25.10 (PNG/JPEG codecs). Independent
 `png-export` reuses image 0.25.10 with PNG only, without HTTP/JPEG. Scribble
 model, capture and raster/SVG helpers are repository-owned implementations.
 eframe and egui_kittest are development-only. The file-selection showcase additionally uses

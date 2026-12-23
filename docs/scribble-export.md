@@ -146,7 +146,7 @@ edge rasterization; pixel-identical screenshot/export parity is not promised.
 
 `png-export` adds the existing optional image 0.25.10 codec with PNG only. It does
 not enable HTTP/JPEG or bundled fonts. SVG and CPU previews need no extra runtime
-crate; the default dependency remains egui. `url-images` still enables HTTP(S)
+crate. `url-images` still enables HTTP(S)
 PNG/JPEG independently.
 
 ## Showcase and reference
